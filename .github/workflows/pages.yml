@@ -38,7 +38,12 @@ jobs:
         # generated on every deploy from the committed data, result and pins; not committed
         run: python scripts/v2/gen_site.py
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # Keep the uploader and the deployer on the same line: deploy-pages reads the artifact back
+      # through the artifact service, and a pair that disagrees about it reports "no artifacts named
+      # github-pages" for the run even though the upload right above finished successfully.
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: result-v2/cpueinsum
-      - uses: actions/deploy-pages@v4
+      # The environment URL above reads this step's page_url, so the id is what makes it resolve.
+      - id: deployment
+        uses: actions/deploy-pages@v5
