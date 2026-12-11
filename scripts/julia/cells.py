@@ -48,8 +48,9 @@ def load_instances(instances_dir: pathlib.Path) -> dict[str, dict]:
 def select_cells(instances_dir: pathlib.Path, strategy: str, families):
     """`(cells, dropped)` where cells is `{family: instance}` the runner executes at `strategy`.
 
-    `families` is the declaration's family list, or None for an ad-hoc run over the whole corpus
-    (which then simply skips what it cannot execute, as a `verify` census does).
+    `families` is the declaration's family list, or None to request every instance in the corpus;
+    in both cases `require_all` (and `einsum_runner.jl` itself) errors if any requested instance
+    lands in `dropped` rather than silently shrinking the grid.
     """
     corpus = load_instances(instances_dir)
     wanted = set(corpus) if families is None else set(families)

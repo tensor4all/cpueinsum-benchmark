@@ -183,9 +183,10 @@ and `scripts/check_suite_corpus.py` for each descriptor's `suites_dir`.
 four: their pins name a revision with no recorded publication (`omeinsum` and `tensoroperations` at
 `pins/tenferro-einsum-benchmark.rev`, the grouped descriptors at `pins/cpueinsum-rs-grouped.rev`),
 so the check fails with "no publication is recorded at all" until a run exists - by design, since
-the pin would otherwise claim a measurement that was never taken. The `result-v2/<suite>/` pages
-these descriptors carry say CI checks them; add the per-descriptor `gen_index.py --check` to
-`ci.yml` in the same change as the first recorded run, not before.
+the pin would otherwise claim a measurement that was never taken. `scripts/v2/gen_index.py` notes
+this in the `result-v2/<suite>/` pages for descriptors not yet checked in CI; add the descriptor to
+`CI_CHECKED_DESCRIPTORS` in `scripts/v2/gen_index.py` and add the per-descriptor `gen_index.py --check`
+to `ci.yml` in the same change as the first recorded run, not before.
 
 A rebuilt harness, a regenerated suite or a bumped pin is a change to what the numbers mean; say
 so in the commit message.

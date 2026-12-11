@@ -5,7 +5,7 @@
 #
 # Unlike the Rust harnesses, the Julia arm scripts live in `scripts/julia/` inside this
 # repository and are pinned by `scripts/julia/Manifest.toml` (OMEinsum.jl) or
-# `scripts/julia/tensoroperations/Project.toml` (TensorOperations.jl). This script records
+# `scripts/julia/tensoroperations/Manifest.toml` (TensorOperations.jl). This script records
 # the pinned checkout identity and points `BIN_DIR` at `scripts/julia/`.
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"

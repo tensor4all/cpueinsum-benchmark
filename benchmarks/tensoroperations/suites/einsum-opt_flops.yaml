@@ -38,8 +38,9 @@ workloads:
     `TensorOperations.tensorcontract!` (with batch-slice dispatch for batched/elementwise steps).
   source: |-
     The corpus is `tenferro-einsum-benchmark` `data/instances/*.json` at
-    `pins/tenferro-einsum-benchmark.rev`; the isolated Julia project lives in
-    `scripts/julia/tensoroperations/Project.toml`.
+    `pins/tenferro-einsum-benchmark.rev`; the isolated Julia project is pinned in
+    `scripts/julia/tensoroperations/Project.toml` and
+    `scripts/julia/tensoroperations/Manifest.toml`.
   known_blind_spots:
   - 'The corpus instance `str_mps_varying_inner_product_200` is not declared, matching the cpueinsum
     suite (see `docs/verify-refusal-str_mps-varying-inner-product-200.md`).'
@@ -79,5 +80,5 @@ engines_doc:
   opt_flops:
     provider: tensoroperations
     summary: 'TensorOperations.jl executing the corpus''s `paths.opt_flops` order via `tensorcontract!`.'
-    identity: declared in `scripts/julia/tensoroperations/Project.toml` and reported in `binary-info.txt`
+    identity: pinned in `scripts/julia/tensoroperations/Manifest.toml` and reported in `binary-info.txt`
     caveat: First call per cell is warmed up outside the timed region so JIT compilation is not timed.
