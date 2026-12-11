@@ -1,0 +1,82 @@
+schema_version: 1
+id: einsum-opt_flops
+description: |-
+  The `tenferro-einsum-benchmark` instance corpus under `paths.opt_flops`, executed by the isolated
+  TensorOperations.jl arm (`scripts/julia/harness-tensoroperations.sh`, pairwise
+  `TensorOperations.tensorcontract!` forced through the corpus's declared contraction order).
+  Shares the exact CSV schema and real-campaign verify columns with the `cpueinsum` and `omeinsum`
+  arms.
+invalidated_by:
+- data/instances/**
+stale_after: 20
+required_profiles: []
+optional_profiles:
+- zen5-cpu
+- zen2-cpu
+family_groups:
+  cpueinsum:
+  - bin_batched_matmul_b32_m64_n64_k64
+  - bin_elementwise_mul_2048x2048
+  - bin_matmul_256
+  - bin_outer_product_4096
+  - gm_queen5_5_3.wcsp
+  - lm_batch_likelihood_brackets_4_4d
+  - lm_batch_likelihood_sentence_3_12d
+  - lm_batch_likelihood_sentence_4_4d
+  - str_matrix_chain_multiplication_100
+  - str_nw_mera_closed_120
+  - str_nw_mera_open_26
+  - tensornetwork_permutation_focus_step409_316
+  - tensornetwork_permutation_light_415
+workloads:
+  name: |-
+    Einsum instance corpus (TensorOperations.jl, opt_flops)
+  description: |-
+    One whole einsum per instance from `tenferro-einsum-benchmark`, filled deterministically
+    with `unit(i)` in row-major order and executed pairwise in `paths.opt_flops` order through
+    `TensorOperations.tensorcontract!` (with batch-slice dispatch for batched/elementwise steps).
+  source: |-
+    The corpus is `tenferro-einsum-benchmark` `data/instances/*.json` at
+    `pins/tenferro-einsum-benchmark.rev`; the isolated Julia project lives in
+    `scripts/julia/tensoroperations/Project.toml`.
+  known_blind_spots:
+  - 'The corpus instance `str_mps_varying_inner_product_200` is not declared, matching the cpueinsum
+    suite (see `docs/verify-refusal-str_mps-varying-inner-product-200.md`).'
+  - 'The declared identity is the numeric sentinel `n = 1`; real operand sizes travel in
+    `case_m`/`case_n`/`case_k` and `output_elements`.'
+  - 'If Julia or `TensorOperations` is absent on the host, the arm emits declared `skipped` rows
+    rather than crashing.'
+runs:
+- threads:
+  - 1
+  - 4
+  cpu_sets:
+    zen5-cpu:
+    - '4'
+    - 4-7
+  dtypes:
+  - float64
+  engines:
+  - opt_flops
+  populations:
+  - regime: cpueinsum
+    groups:
+    - cpueinsum
+    n:
+    - '1'
+    batch:
+    - 1
+engines_doc:
+  opt_flops:
+    provider: tensoroperations
+    summary: 'TensorOperations.jl executing the corpus''s `paths.opt_flops` order via `tensorcontract!`.'
+    identity: declared in `scripts/julia/tensoroperations/Project.toml` and reported in `binary-info.txt`
+    caveat: First call per cell is warmed up outside the timed region so JIT compilation is not timed.
+verify:
+  full_tensor_below: 65536
+  arms:
+  - name: tensoroperations
+  - name: cpueinsum
+    verify_dir: data/verify/cpueinsum/einsum-opt_flops
+  - name: omeinsum
+    verify_dir: data/verify/omeinsum/einsum-opt_flops

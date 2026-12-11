@@ -1,39 +1,44 @@
 #!/bin/sh
-# The Julia arm behind the harness CLI contract, so the campaign recorder can drive it.
+# Isolated Julia arm behind the harness CLI contract (OMEinsum.jl and TensorOperations.jl).
 #
-# The recorder knows one thing: a binary with `info`, `verify` and `run`, whose `run --csv` writes the
-# timing schema and whose `verify` checks the numbers. Making the Julia arm speak that contract keeps
-# everything the recorder does - the pinning, the idle guard, the process sets, the rotation, the CSV
-# schema - and means the arm is not a second measurement mechanism that has to be trusted separately.
+# Speaks the campaign recorder's harness CLI (`info`, `verify`, `run`) so pinning, idle
+# guard, process sets, rotation and CSV schemas apply unchanged:
 #
-# The real work is `einsum_runner.jl` next to this file; this translates arguments.
+#   harness.sh info   [--arm omeinsum|tensoroperations] [--threads N]
+#   harness.sh verify [--arm omeinsum|tensoroperations] --threads N --rows A[,B] \
+#                     --regime R --csv PATH [--full-tensor-below N] [--reference-csv PATH] ...
+#   harness.sh run    [--arm omeinsum|tensoroperations] --threads N --rows A[,B] \
+#                     --regime R --csv PATH [--reps M --prime-ms MS] ...
 #
-#   harness.sh info [--threads N]
-#   harness.sh verify --threads N --rows A[,B] --regime R --csv PATH [--diagnostics-csv PATH] ...
-#   harness.sh run    --threads N --rows A[,B] --regime R --csv PATH [--reps M --prime-ms MS] ...
-#
-# `--rows` names the corpus's contraction orders (`opt_size`, `opt_flops`), which is what the
-# campaign's strategy axis is here: each is a separate execution of the same instance.
+# Isolation: each arm resolves its own Julia project (`scripts/julia` for OMEinsum.jl,
+# `scripts/julia/tensoroperations` for TensorOperations.jl). If `julia` is absent or the
+# arm's package is missing, every requested cell is emitted as a declared `skipped` row
+# with the reason in `note` — never a crash.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-project="$here"
 runner="$here/einsum_runner.jl"
+skip_emitter="$here/emit_skipped.py"
+julia_bin="${JULIA_BIN:-julia}"
+python_bin="${PYTHON_BIN:-python3}"
 
-# The measured checkout and the corpus are supplied by the descriptor; the recorder appends them to
-# every verify/run invocation as `--instances DIR`.
+arm="omeinsum"
 instances=""
 command=""
 threads=1
 rows="opt_size"
 regime="cpueinsum"
+family=""
 csv=""
+census_csv=""
 diagnostics_csv=""
+reference_csv=""
 reps=5
 prime_ms=250
+full_tensor_below="${BENCH_FULL_TENSOR_BELOW:-0}"
 
 if [ $# -eq 0 ]; then
-    echo "usage: harness.sh info|verify|run [flags]" >&2
+    echo "usage: harness.sh info|verify|run [--arm omeinsum|tensoroperations] [flags]" >&2
     exit 2
 fi
 command=$1
@@ -41,47 +46,120 @@ shift
 
 while [ $# -gt 0 ]; do
     case "$1" in
+        --arm) arm=$2; shift 2 ;;
         --threads) threads=$2; shift 2 ;;
         --rows) rows=$2; shift 2 ;;
         --regime) regime=$2; shift 2 ;;
+        --family) family=$2; shift 2 ;;
         --csv) csv=$2; shift 2 ;;
+        --census-csv) census_csv=$2; shift 2 ;;
         --diagnostics-csv) diagnostics_csv=$2; shift 2 ;;
+        --reference-csv) reference_csv=$2; shift 2 ;;
+        --full-tensor-below) full_tensor_below=$2; shift 2 ;;
         --reps) reps=$2; shift 2 ;;
         --prime-ms) prime_ms=$2; shift 2 ;;
         --instances) instances=$2; shift 2 ;;
-        # Declared by the campaign but meaningless here: the corpus fixes its own extents.
-        --n|--batch|--dtype|--family|--size|--engines|--rotate-rows|--statistic|--census-csv|--reference-csv)
+        # Declared by the campaign but fixed by the corpus instances.
+        --n|--batch|--dtype|--order|--size|--engines|--rotate-rows|--statistic)
             shift 2 ;;
         *) echo "harness.sh: unknown option $1" >&2; exit 2 ;;
     esac
 done
 
+case "$arm" in
+    omeinsum)
+        project="$here"
+        pkg_name="OMEinsum"
+        ;;
+    tensoroperations)
+        project="$here/tensoroperations"
+        pkg_name="TensorOperations"
+        ;;
+    *)
+        echo "harness.sh: unknown --arm '$arm' (expected omeinsum or tensoroperations)" >&2
+        exit 2
+        ;;
+esac
+
+have_julia=0
+if command -v "$julia_bin" >/dev/null 2>&1; then
+    have_julia=1
+fi
+
 case "$command" in
     info)
-        version=$(julia --project="$project" -e 'using OMEinsum; print(pkgversion(OMEinsum))')
-        echo "harness=omeinsum-jl"
-        echo "provider=omeinsum"
-        echo "provider_version=$version"
-        echo "threads=$threads"
+        version="unavailable"
+        blas_cfg="unavailable"
+        if [ "$have_julia" -eq 1 ]; then
+            version=$("$julia_bin" --project="$project" -e "try import $pkg_name; print(pkgversion($pkg_name)) catch; print(\"unavailable\") end" 2>/dev/null || echo "unavailable")
+            blas_cfg=$("$julia_bin" --project="$project" -e 'using LinearAlgebra: BLAS; print(BLAS.get_config())' 2>/dev/null || echo "unavailable")
+        fi
+        echo "harness=${arm}-jl"
+        echo "provider=${arm}"
+        echo "provider_version=${version}"
+        echo "blas_config=${blas_cfg}"
+        echo "threads=${threads}"
         ;;
     verify|run)
         [ -n "$csv" ] || { echo "harness.sh: $command needs --csv PATH" >&2; exit 2; }
-        first=1
-        diag_tmp=""
-        for row in $(echo "$rows" | tr ',' ' '); do
-            tmp=$(mktemp)
-            if [ -n "$diagnostics_csv" ]; then
-                diag_tmp=$(mktemp)
-                JULIA_NUM_THREADS="$threads" julia --project="$project" "$runner" \
-                    --instances "$instances" --strategy "$row" --threads "$threads" \
-                    --reps "$reps" --prime-ms "$prime_ms" --regime "$regime" \
-                    --csv "$tmp" --diagnostics-csv "$diag_tmp" >&2
+        [ -n "$instances" ] || { echo "harness.sh: $command needs --instances DIR" >&2; exit 2; }
+
+        pkg_ok=0
+        skip_reason=""
+        if [ "$have_julia" -eq 0 ]; then
+            skip_reason="julia not installed"
+        else
+            if "$julia_bin" --project="$project" -e "import $pkg_name, JSON" >/dev/null 2>&1; then
+                pkg_ok=1
             else
-                JULIA_NUM_THREADS="$threads" julia --project="$project" "$runner" \
-                    --instances "$instances" --strategy "$row" --threads "$threads" \
-                    --reps "$reps" --prime-ms "$prime_ms" --regime "$regime" \
-                    --csv "$tmp" >&2
+                skip_reason="missing Julia package $pkg_name"
             fi
+        fi
+
+        csv_dir=$(dirname "$csv")
+        mkdir -p "$csv_dir"
+        first=1
+        first_diag=1
+        for row in $(echo "$rows" | tr ',' ' '); do
+            tmp=$(mktemp "$csv_dir/.julia-arm-tmp.XXXXXX")
+            diag_tmp=""
+            if [ "$pkg_ok" -eq 0 ]; then
+                if [ -n "$family" ]; then
+                    "$python_bin" "$skip_emitter" \
+                        --mode "$command" --instances "$instances" --strategy "$row" \
+                        --threads "$threads" --regime "$regime" --family "$family" \
+                        --reason "$skip_reason" --csv "$tmp"
+                else
+                    "$python_bin" "$skip_emitter" \
+                        --mode "$command" --instances "$instances" --strategy "$row" \
+                        --threads "$threads" --regime "$regime" \
+                        --reason "$skip_reason" --csv "$tmp"
+                fi
+            else
+                set -- --arm "$arm" --mode "$command" --instances "$instances" \
+                    --strategy "$row" --threads "$threads" --reps "$reps" \
+                    --prime-ms "$prime_ms" --regime "$regime" \
+                    --full-tensor-below "$full_tensor_below"
+                if [ -n "$family" ]; then
+                    set -- "$@" --family "$family"
+                fi
+                if [ "$command" = "verify" ]; then
+                    set -- "$@" --verify-csv "$tmp"
+                else
+                    set -- "$@" --csv "$tmp"
+                fi
+                if [ -n "$diagnostics_csv" ]; then
+                    diag_tmp=$(mktemp)
+                    set -- "$@" --diagnostics-csv "$diag_tmp"
+                fi
+                if ! JULIA_NUM_THREADS="$threads" BENCH_FULL_TENSOR_BELOW="$full_tensor_below" \
+                    "$julia_bin" --project="$project" "$runner" "$@" >&2; then
+                    # Fail closed on execution errors unless the package itself is missing.
+                    rm -f "$tmp" "$diag_tmp"
+                    exit 1
+                fi
+            fi
+
             if [ $first -eq 1 ]; then
                 cat "$tmp" > "$csv"
                 first=0
@@ -89,20 +167,41 @@ case "$command" in
                 tail -n +2 "$tmp" >> "$csv"
             fi
             rm -f "$tmp"
-            if [ -n "$diagnostics_csv" ]; then
-                if [ "$row" = "$(echo "$rows" | cut -d, -f1)" ]; then
+
+            if [ -n "$diag_tmp" ] && [ -f "$diag_tmp" ]; then
+                if [ $first_diag -eq 1 ]; then
                     cat "$diag_tmp" > "$diagnostics_csv"
+                    first_diag=0
                 else
                     tail -n +2 "$diag_tmp" >> "$diagnostics_csv"
                 fi
                 rm -f "$diag_tmp"
             fi
         done
-        # A verify here establishes that the arm runs and writes its diagnostics; it does not compare
-        # them with anything, because the reference lives in another arm. Saying "tolerance" would
-        # claim a comparison this script never performed, so it says what it did.
+
+        if [ "$command" = "verify" ] && [ -n "$census_csv" ]; then
+            mkdir -p "$(dirname "$census_csv")"
+            cp "$csv" "$census_csv"
+        fi
+
         if [ "$command" = "verify" ]; then
-            echo "verify: diagnostics written for $rows; the campaign compares them with the other arm"
+            if [ "$pkg_ok" -eq 0 ]; then
+                echo "verify: $arm arm skipped ($skip_reason); declared skipped rows written to $csv"
+            elif [ -n "$reference_csv" ]; then
+                "$python_bin" - "$csv" "$reference_csv" <<'PY'
+import sys
+from campaign_toolkit import diagnostics
+
+problems = diagnostics.compare_csvs(sys.argv[1], sys.argv[2])
+if problems:
+    for cell, prob in problems:
+        print(f"MISMATCH {cell} {prob}")
+    sys.exit(1)
+print("all comparisons within tolerance")
+PY
+            else
+                echo "verify: diagnostics written for $arm ($rows); the campaign compares them with the other arms"
+            fi
         fi
         ;;
     *)

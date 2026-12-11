@@ -1,0 +1,88 @@
+schema_version: 1
+id: omeinsum
+
+# OMEinsum.jl provider arm for the einsum corpus (#3), path-forced through the corpus's
+# `paths.<strategy>.path`. Selected with `CAMPAIGN_DESCRIPTOR=benchmarks/omeinsum/campaign.yaml`.
+# Isolated from `tensoroperations` and `cpueinsum`: a missing Julia package produces declared
+# `skipped` rows rather than crashing.
+measured:
+  name: omeinsum-jl
+  url: https://github.com/tensor4all/tenferro-einsum-benchmark
+  pin_file: pins/tenferro-einsum-benchmark.rev
+  extern_dir: extern/tenferro-einsum-benchmark
+  build_script: scripts/julia/build_arm.sh
+  binary: harness-omeinsum.sh
+  harness_args: ["--instances", "extern/tenferro-einsum-benchmark/data/instances"]
+  pin_env:
+    rev: JULIA_ARM_REV
+    dirty: JULIA_ARM_DIRTY
+    dir: JULIA_ARM_DIR
+    features: BUILD_FEATURES
+    bin_dir: BIN_DIR
+  protocol: campaign
+
+identities: [library]
+
+profiles_file: benchmarks/profiles.yaml
+suites_dir: benchmarks/omeinsum/suites
+data_dir: data/v2-results/omeinsum
+result_dir: result-v2/omeinsum
+
+engines:
+  opt_size: omeinsum
+  opt_flops: omeinsum
+
+vendor_providers: []
+external_providers: [omeinsum]
+
+vendor_env:
+  - JULIA_NUM_THREADS
+  - OPENBLAS_NUM_THREADS
+  - OMP_NUM_THREADS
+  - MKL_NUM_THREADS
+
+csv_columns:
+  - regime
+  - family
+  - dtype
+  - order
+  - m
+  - n
+  - k
+  - batch
+  - row
+  - threads
+  - total_ms
+  - per_item_us
+  - status
+  - note
+  - samples_ms
+  - rayon_threads
+  - vendor_threads
+  - case_m
+  - case_n
+  - case_k
+
+page_name: "{library12}{version}{dirty}{timing}"
+
+default_invalidated_by:
+  - data/instances/**
+
+timing:
+  version: 2
+  aa: 2
+  reps: 5
+  prime_ms: 250
+
+report:
+  verdicts: false
+  library_label: corpus commit
+  provider_label: OMEinsum.jl arm
+  harness_label: harness commit
+  index_generator: scripts/v2/gen_index.py
+  setup_script: scripts/setup_extern_deps.sh
+  verify_note: |-
+    Every cell below ran `{binary} verify` and emitted real-campaign scalar diagnostics (`sum`,
+    `sum_sq`, `max_abs`, `weighted`) plus row-major `.f64` full-tensor dumps below
+    `verify.full_tensor_below` for cross-implementation comparison against `cpueinsum` and
+    `tensoroperations`. Missing Julia packages are recorded as declared `skipped` rows.
