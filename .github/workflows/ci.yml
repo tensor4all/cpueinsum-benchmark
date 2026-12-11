@@ -18,7 +18,14 @@ jobs:
       - name: Checkout the measured revision and the instance corpus
         run: ./scripts/setup_extern_deps.sh
       - name: Declarations are well formed
-        run: python3 -m campaign_toolkit.declarations
+        run: |
+          python3 -m campaign_toolkit.declarations
+          CAMPAIGN_DESCRIPTOR=benchmarks/omeinsum/campaign.yaml python3 -m campaign_toolkit.declarations
+          CAMPAIGN_DESCRIPTOR=benchmarks/tensoroperations/campaign.yaml python3 -m campaign_toolkit.declarations
+          CAMPAIGN_DESCRIPTOR=benchmarks/grouped-m4max/campaign.yaml python3 -m campaign_toolkit.declarations
+          CAMPAIGN_DESCRIPTOR=benchmarks/grouped-xeon9242/campaign.yaml python3 -m campaign_toolkit.declarations
+      - name: Campaign contract tests
+        run: python3 -m unittest discover -s tests -v
       - name: The suite declares exactly the pinned corpus's instances, minus the documented exclusions
         # The suite is generated from the harness's census over this corpus. A corpus bump that
         # was not followed by a regeneration would leave the declaration naming instances the

@@ -91,12 +91,18 @@ checks a request against, so an inherited value would turn a declared budget int
 
 Correctness precedes timing. `cpueinsum-bench verify` must report a clean grid for every
 population and thread budget before any timing pass; the recorder enforces this and publishes
-nothing otherwise. A suite here carries **one** engine row, so there is no sibling to compare
-against: it is checked against the **OMEinsum.jl arm** (`data/reference/omeinsum-<strategy>.csv`,
-produced by `scripts/julia/einsum_runner.jl`), and the reference reaches the verify and the census
-only, through the suite's `verify_args` - a timing invocation never sees it. A suite whose
-reference is missing fails rather than passing quietly, and a page must not claim a
-cross-implementation check for a cell the reference does not cover.
+nothing otherwise. Every suite YAML declares `verify.arms` and `verify.full_tensor_below` (65536),
+and `verify-*.csv` emits the campaign-toolkit real-campaign columns (`sum`, `sum_sq`, `max_abs`,
+`weighted`, `status`, `tensor_file`, plus `output_elements`), with row-major `.f64` dumps written
+strictly below `verify.full_tensor_below` and kept out of git (`.gitignore`). For the Rust einsum
+suites (`einsum-opt_size`, `einsum-opt_flops`), `verify_args` also passes the legacy reference
+`data/reference/omeinsum-<strategy>.csv` that `cpueinsum-bench` at pin `124aa12d` reads. The
+isolated Julia arms live under `benchmarks/omeinsum/campaign.yaml` and
+`benchmarks/tensoroperations/campaign.yaml` (`scripts/julia/harness-omeinsum.sh` and
+`scripts/julia/harness-tensoroperations.sh`); a missing Julia runtime or package produces declared
+`skipped` rows rather than crashing. A suite whose reference is missing fails rather than passing
+quietly, and a page must not claim a cross-implementation check for a cell the reference does not
+cover.
 
 ## Coverage is data, not an apology
 
@@ -136,10 +142,10 @@ variable set; without it they act on the einsum campaign. Its rules beyond the o
 
 ```sh
 python3 -m campaign_toolkit.declarations            # descriptor + suite declarations
+python3 -m unittest discover -s tests -v            # fast deterministic contract tests
 python3 scripts/v2/validate_run.py data/v2-results/cpueinsum/*/*/*/run.yaml
 python3 scripts/v2/gen_index.py --check              # the committed index is regenerated
-# and the same three with CAMPAIGN_DESCRIPTOR=benchmarks/grouped-m4max/campaign.yaml
-# and with CAMPAIGN_DESCRIPTOR=benchmarks/grouped-xeon9242/campaign.yaml (by hand: not in CI)
+# and declarations with CAMPAIGN_DESCRIPTOR=benchmarks/{omeinsum,tensoroperations,grouped-m4max,grouped-xeon9242}/campaign.yaml
 ```
 
 `.github/workflows/ci.yml` runs the first three, plus a check that the frozen suite still names
