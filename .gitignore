@@ -9,3 +9,12 @@ __pycache__/
 # page, the history, an HTML copy of every result page, and the charts.
 /result-v2/cpueinsum/**/*.html
 /result-v2/cpueinsum/figures/
+/result-v2/omeinsum/**/*.html
+/result-v2/omeinsum/figures/
+/result-v2/tensoroperations/**/*.html
+/result-v2/tensoroperations/figures/
+
+# Full-tensor verification dumps emitted below verify.full_tensor_below (never committed).
+*.f64
+**/tensors/
+data/verify/

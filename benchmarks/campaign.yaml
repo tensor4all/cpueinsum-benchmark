@@ -40,10 +40,11 @@ suites_dir: benchmarks/suites
 data_dir: data/v2-results/cpueinsum
 result_dir: result-v2/cpueinsum
 
-# Engine row -> provider. The two rows are the corpus's own two declared contraction
-# orders, executed by cpueinsum in one binary, so both belong to the measured
-# provider: this campaign compares two schedules of the same library, not two
-# libraries.
+# Engine row -> provider. Each strategy is split into its own suite (`einsum-opt_size`
+# and `einsum-opt_flops`), so a suite carries one cpueinsum row and compares against
+# independent implementations (`benchmarks/omeinsum/campaign.yaml`,
+# `benchmarks/tensoroperations/campaign.yaml`) as separate provider arms rather than
+# comparing two schedules of the same library in one table.
 engines:
   opt_size: cpueinsum
   opt_flops: cpueinsum
