@@ -222,7 +222,3 @@ engines_doc:
       or thread read-back
     caveat: A call the vendor plan declines runs natively and is reported as a skipped cell, not timed
       as `blas`.
-verify:
-  full_tensor_below: 65536
-  arms:
-  - name: cpueinsum-replay

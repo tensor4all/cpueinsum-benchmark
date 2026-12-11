@@ -12,6 +12,29 @@ row-major IEEE-754 little-endian `.f64` full-tensor dumps (emitted strictly when
 `full_tensor_below > 0` and `output_elements < full_tensor_below`) implement the
 exact contract of `campaign_toolkit.diagnostics` (SplitMix64 weights, relative
 tolerance 1e-9, entry-wise rtol 1e-8 / atol 1e-10).
+
+Which arms can fill that schema at the current pins, and therefore which suites may
+declare `verify.arms` / `verify.full_tensor_below`:
+
+* `omeinsum` / `tensoroperations` (`scripts/julia/einsum_runner.jl`): all four scalars
+  under the canonical weight, plus the gated `.f64` dumps, so they could be the two arms
+  of a cross-arm comparison. No suite declares one: `compare_arms` also needs both arms'
+  `verify-*.csv` committed under `data/verify/<arm>/<suite>/`, and none is (the Julia arms
+  cannot be run on every host that records this campaign). Declare the join together with
+  the two CSVs, never before them.
+* `cpueinsum` (`cpueinsum-bench` at `pins/cpueinsum-rs.rev`): **no** canonical columns.
+  Its `verify --diagnostics-csv` writes `sum_re,sum_im,sum_sq,max_abs,weighted_re,weighted_im`
+  under `diagnostics.rs::weight`, which is the SplitMix64 finaliser applied to
+  `i*golden` *without* the golden-gamma step, i.e. the toolkit's `weight(i-1)`, not
+  `weight(i)`; on any output whose values depend on the index the weighted sum
+  therefore differs from the contract by O(1) (on `[1,-2,0.5,3]`: 2.95 canonical
+  against -1.47 legacy). It emits no tensor dump at all. So its evidence is the
+  in-binary `verify --reference-csv` check against `data/reference/omeinsum-*.csv`
+  (same legacy weight on both sides), never this schema. There is deliberately no
+  helper here that relabels the legacy weighted sum as `weighted`: it would compare
+  two different quantities.
+* `cpueinsum-replay` at `pins/cpueinsum-rs-grouped.rev`: neither, so the grouped
+  suites declare no `verify` block.
 """
 from __future__ import annotations
 
@@ -192,70 +215,3 @@ def write_verify_csv(
     return out_path
 
 
-def merge_diagnostics_into_verify_csv(
-    verify_csv: str | pathlib.Path,
-    *,
-    diagnostics_csv: str | pathlib.Path | None = None,
-    output_elements_by_family: Mapping[str, int] | None = None,
-    full_tensor_below: int = 0,
-) -> pathlib.Path:
-    """Rewrite a census `verify-*.csv` so it carries all real-campaign columns.
-
-    When `diagnostics_csv` (for example from `cpueinsum-bench verify --diagnostics-csv`)
-    is provided, its measured scalar diagnostics (`sum_re`, `sum_sq`, `max_abs`,
-    `weighted_re`) are merged into matching rows. No diagnostic values or tensor
-    dumps are fabricated for rows that did not produce them.
-    """
-    verify_path = pathlib.Path(verify_csv)
-    with open(verify_path, newline="") as handle:
-        reader = csv.DictReader(handle)
-        existing_fields = list(reader.fieldnames or [])
-        rows = list(reader)
-
-    extra_cols = [c for c in existing_fields if c not in VERIFY_HEADER]
-
-    diag_by_key: dict[tuple[str, ...], dict[str, str]] = {}
-    if diagnostics_csv is not None and pathlib.Path(diagnostics_csv).is_file():
-        with open(diagnostics_csv, newline="") as handle:
-            for drow in csv.DictReader(handle):
-                key = (
-                    drow.get("regime", ""),
-                    drow.get("family", ""),
-                    drow.get("dtype", ""),
-                    drow.get("m", ""),
-                    drow.get("n", ""),
-                    drow.get("k", ""),
-                    drow.get("batch", ""),
-                    drow.get("row", ""),
-                )
-                diag_by_key[key] = drow
-
-    enriched: list[dict[str, object]] = []
-    for row in rows:
-        out = dict(row)
-        key = (
-            row.get("regime", ""),
-            row.get("family", ""),
-            row.get("dtype", ""),
-            row.get("m", ""),
-            row.get("n", ""),
-            row.get("k", ""),
-            row.get("batch", ""),
-            row.get("row", ""),
-        )
-        drow = diag_by_key.get(key)
-        if drow and row.get("status") == "ok":
-            out.setdefault("sum", drow.get("sum") or drow.get("sum_re", ""))
-            out.setdefault("sum_sq", drow.get("sum_sq", ""))
-            out.setdefault("max_abs", drow.get("max_abs", ""))
-            out.setdefault("weighted", drow.get("weighted") or drow.get("weighted_re", ""))
-        if output_elements_by_family and row.get("family") in output_elements_by_family:
-            out.setdefault("output_elements", str(output_elements_by_family[row["family"]]))
-        enriched.append(out)
-
-    return write_verify_csv(
-        verify_path,
-        enriched,
-        full_tensor_below=full_tensor_below,
-        extra_columns=extra_cols,
-    )

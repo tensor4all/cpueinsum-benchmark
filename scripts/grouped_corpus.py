@@ -7,10 +7,15 @@ materialised under `extern/symtn-gemm-trace/gemm-trace-corpus/` by `scripts/setu
 * `summarize`   — compute per-call summary metrics (job count, distinct geometries,
                   `m*k*n` min/median/max/work-weighted median, largest-job share,
                   maximal strided-run partition `strided_batch_runs`) and write CSV/Markdown.
-* `verify`      — deterministic small-integer reference replay (matching `cpueinsum-replay`'s
-                  `EXACTNESS` fill) emitting real-campaign `verify-*.csv` columns
-                  (`sum`, `sum_sq`, `max_abs`, `weighted`, `status`, `tensor_file`,
-                  `output_elements`) with row-major `.f64` dumps only below `full_tensor_below`.
+* `verify`      — **a manual tool, not the campaign's verify.** It replays each captured call's
+                  reference in Python (matching `cpueinsum-replay`'s `EXACTNESS` fill) and writes
+                  real-campaign `verify-*.csv` columns (`sum`, `sum_sq`, `max_abs`, `weighted`,
+                  `status`, `tensor_file`, `output_elements`) with row-major `.f64` dumps only
+                  below `full_tensor_below`. Nothing invokes it: the recorder runs the harness's
+                  own `verify` (which performs the exact comparison the note in each grouped
+                  descriptor describes), and no `grouped-*` suite declares `verify.arms` or
+                  `verify.full_tensor_below`, because a declared threshold would have to be
+                  backed by dumps the recorder's run actually wrote.
 * `export-fit`  — fold `cpueinsum-replay` timed CSVs with per-call corpus summaries into a
                   JSON payload consumable by the cpueinsum route-selection fit.
 """
@@ -328,7 +333,11 @@ def render_summary_markdown(corpus_dir: pathlib.Path, summaries: Sequence[dict[s
         "",
         "## Captures",
         "",
-        "| capture | sha256 (prefix) | records | calls (mult.) | f64 | c64 | jobs (distinct) | single-job calls | strided-run calls |",
+        "Equal calls of a capture are one *distinct* call record with a multiplicity, so every",
+        "column below except `distinct calls` counts *occurrences* (`x multi.`): `calls` is the call",
+        "count, `jobs` the GEMM-job count, and the last three restrict those calls by kind.",
+        "",
+        "| capture | sha256 (prefix) | distinct calls | calls (x multi.) | f64 calls (x multi.) | c64 calls (x multi.) | jobs (x multi.) | single-job calls (x multi.) | calls with strided runs (x multi.) |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for stem in sorted(by_capture):
@@ -336,11 +345,11 @@ def render_summary_markdown(corpus_dir: pathlib.Path, summaries: Sequence[dict[s
         gz = corpus_dir / f"{stem}.jsonl.gz"
         digest = sha256_file(gz)[:12] if gz.is_file() else "-"
         total_calls = sum(r["multiplicity"] for r in rows)
-        n_f64 = sum(1 for r in rows if r["dtype"] == "float64")
-        n_c64 = sum(1 for r in rows if r["dtype"] == "complex128")
-        n_jobs = sum(r["jobs"] for r in rows)
+        n_f64 = sum(r["multiplicity"] for r in rows if r["dtype"] == "float64")
+        n_c64 = sum(r["multiplicity"] for r in rows if r["dtype"] == "complex128")
+        n_jobs = sum(r["multiplicity"] * r["jobs"] for r in rows)
         single = sum(r["multiplicity"] for r in rows if r["jobs"] == 1)
-        strided = sum(1 for r in rows if any(rl > 1 for rl in r["strided_runs"]))
+        strided = sum(r["multiplicity"] for r in rows if any(rl > 1 for rl in r["strided_runs"]))
         lines.append(
             f"| `{stem}` | `{digest}` | {len(rows)} | {total_calls} | {n_f64} | {n_c64} | "
             f"{n_jobs} | {single} | {strided} |"
@@ -435,7 +444,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_sum.add_argument("--summary-csv", type=pathlib.Path, default=None)
     p_sum.add_argument("--summary-md", type=pathlib.Path, default=None)
 
-    p_ver = sub.add_parser("verify", help="replay selected grouped calls into real-campaign verify CSV")
+    p_ver = sub.add_parser(
+        "verify",
+        help="MANUAL: replay selected grouped calls into a real-campaign verify CSV "
+             "(the campaign itself runs `cpueinsum-replay verify`, which compares exactly; "
+             "no suite declares this hook as evidence)",
+    )
     p_ver.add_argument("--capture", required=True, type=pathlib.Path)
     p_ver.add_argument("--csv", required=True, type=pathlib.Path)
     p_ver.add_argument("--regime", default="grouped")

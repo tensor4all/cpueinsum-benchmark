@@ -5,6 +5,7 @@
 # guard, process sets, rotation and CSV schemas apply unchanged:
 #
 #   harness.sh info   [--arm omeinsum|tensoroperations] [--threads N]
+#   harness.sh cells  [--arm omeinsum|tensoroperations] --rows A[,B] [--family F,...] --instances DIR
 #   harness.sh verify [--arm omeinsum|tensoroperations] --threads N --rows A[,B] \
 #                     --regime R --csv PATH [--full-tensor-below N] [--reference-csv PATH] ...
 #   harness.sh run    [--arm omeinsum|tensoroperations] --threads N --rows A[,B] \
@@ -27,7 +28,9 @@ instances=""
 command=""
 threads=1
 rows="opt_size"
-regime="cpueinsum"
+# The regime is the arm's own population label, not a shared constant: the recorder passes the
+# descriptor's population label explicitly, and an ad-hoc call defaults to the arm it runs.
+regime=""
 family=""
 csv=""
 census_csv=""
@@ -81,6 +84,10 @@ case "$arm" in
         ;;
 esac
 
+if [ -z "$regime" ]; then
+    regime="$arm"
+fi
+
 have_julia=0
 if command -v "$julia_bin" >/dev/null 2>&1; then
     have_julia=1
@@ -99,6 +106,21 @@ case "$command" in
         echo "provider_version=${version}"
         echo "blas_config=${blas_cfg}"
         echo "threads=${threads}"
+        ;;
+    cells)
+        [ -n "$instances" ] || { echo "harness.sh: cells needs --instances DIR" >&2; exit 2; }
+        if [ "$have_julia" -eq 0 ]; then
+            echo "harness.sh: cells needs julia, which is not installed" >&2
+            exit 3
+        fi
+        for row in $(echo "$rows" | tr ',' ' '); do
+            set -- --arm "$arm" --mode verify --instances "$instances" \
+                --strategy "$row" --threads "$threads" --list-cells
+            if [ -n "$family" ]; then
+                set -- "$@" --family "$family"
+            fi
+            JULIA_NUM_THREADS="$threads" "$julia_bin" --project="$project" "$runner" "$@"
+        done
         ;;
     verify|run)
         [ -n "$csv" ] || { echo "harness.sh: $command needs --csv PATH" >&2; exit 2; }
@@ -125,12 +147,12 @@ case "$command" in
             diag_tmp=""
             if [ "$pkg_ok" -eq 0 ]; then
                 if [ -n "$family" ]; then
-                    "$python_bin" "$skip_emitter" \
+                    "$python_bin" "$skip_emitter" --arm "$arm" \
                         --mode "$command" --instances "$instances" --strategy "$row" \
                         --threads "$threads" --regime "$regime" --family "$family" \
                         --reason "$skip_reason" --csv "$tmp"
                 else
-                    "$python_bin" "$skip_emitter" \
+                    "$python_bin" "$skip_emitter" --arm "$arm" \
                         --mode "$command" --instances "$instances" --strategy "$row" \
                         --threads "$threads" --regime "$regime" \
                         --reason "$skip_reason" --csv "$tmp"
@@ -184,10 +206,36 @@ case "$command" in
             cp "$csv" "$census_csv"
         fi
 
+        # Every requested cell is a row, and a row is an admission that something measured it.
+        # An arm that measured nothing (no julia, no package, a declined cell) exits non-zero:
+        # a caller must not read "the CSV exists" as "the grid ran".
+        counts=$("$python_bin" - "$csv" <<'PYCOUNT'
+import csv
+import sys
+
+rows = list(csv.DictReader(open(sys.argv[1], newline="")))
+print(f"{len(rows)} {sum(1 for row in rows if row['status'] == 'ok')}")
+PYCOUNT
+)
+        total=${counts% *}
+        ran=${counts#* }
+        if [ "$total" -eq 0 ]; then
+            echo "harness.sh: $arm arm wrote no cell to $csv -- refusing to report an empty grid" >&2
+            exit 3
+        fi
+        if [ "$ran" -eq 0 ]; then
+            echo "harness.sh: $arm arm measured no cell ($total declared, all skipped) -- refusing to report a grid nothing ran" >&2
+            exit 3
+        fi
+        if [ "$command" = "verify" ] && [ "$ran" -ne "$total" ]; then
+            echo "harness.sh: verify: $((total - ran)) of $total declared cell(s) did not run in the $arm arm; the CSV records them as skipped, so this is not a clean grid" >&2
+            exit 3
+        fi
+
         if [ "$command" = "verify" ]; then
-            if [ "$pkg_ok" -eq 0 ]; then
-                echo "verify: $arm arm skipped ($skip_reason); declared skipped rows written to $csv"
-            elif [ -n "$reference_csv" ]; then
+            # A package-less arm never reaches here: every row is skipped, so the checks above
+            # already exited 3. What is left is a grid that ran in full.
+            if [ -n "$reference_csv" ]; then
                 "$python_bin" - "$csv" "$reference_csv" <<'PY'
 import sys
 from campaign_toolkit import diagnostics
@@ -205,7 +253,7 @@ PY
         fi
         ;;
     *)
-        echo "harness.sh: expected info, verify or run, got $command" >&2
+        echo "harness.sh: expected info, cells, verify or run, got $command" >&2
         exit 2
         ;;
 esac

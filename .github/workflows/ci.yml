@@ -26,28 +26,22 @@ jobs:
           CAMPAIGN_DESCRIPTOR=benchmarks/grouped-xeon9242/campaign.yaml python3 -m campaign_toolkit.declarations
       - name: Campaign contract tests
         run: python3 -m unittest discover -s tests -v
-      - name: The suite declares exactly the pinned corpus's instances, minus the documented exclusions
-        # The suite is generated from the harness's census over this corpus. A corpus bump that
-        # was not followed by a regeneration would leave the declaration naming instances the
-        # corpus no longer has (or missing ones it gained), and nothing else here would notice.
+      - name: Every suite declares exactly the grid its pinned corpus enumerates
+        # The suite is generated from the harness's census over this corpus, and a declaration is
+        # a promise no YAML file can keep on its own: a corpus bump that was not followed by a
+        # regeneration would leave the declaration naming instances the corpus no longer has (or
+        # missing ones it gained), and a family the arm's runner silently `continue`s past would
+        # shrink the measured grid below the declared one. The check is per descriptor because
+        # each descriptor has its own corpus: the instance corpus for the einsum and Julia suites,
+        # the pinned gemm-trace captures for the grouped suites.
         run: |
-          python3 - <<'PY'
-          import json, pathlib, sys, yaml
-          sys.path.insert(0, 'scripts')
-          from gen_suite_from_census import EXCLUDED
-          suites = [yaml.safe_load(p.read_text()) for p in sorted(pathlib.Path('benchmarks/suites').glob('*.yaml'))]
-          assert suites, 'no suites declared'
-          corpus = {json.loads(p.read_text())['name'] for p in
-                    sorted(pathlib.Path('extern/tenferro-einsum-benchmark/data/instances').glob('*.json'))}
-          expected = corpus - set(EXCLUDED)
-          for suite in suites:
-              declared = {f for families in suite['family_groups'].values() for f in families}
-              assert declared == expected, (
-                  f"{suite['id']}: declared but not expected {sorted(declared - expected)}, "
-                  f'expected but not declared {sorted(expected - declared)}')
-          print(f"{len(suites)} suite(s) declare the pinned corpus's {len(expected)} instances; "
-                f"not declared (with a reason in gen_suite_from_census.py): {sorted(EXCLUDED)}")
-          PY
+          for descriptor in benchmarks/campaign.yaml \
+                            benchmarks/omeinsum/campaign.yaml \
+                            benchmarks/tensoroperations/campaign.yaml \
+                            benchmarks/grouped-m4max/campaign.yaml \
+                            benchmarks/grouped-xeon9242/campaign.yaml; do
+            CAMPAIGN_DESCRIPTOR="$descriptor" python3 scripts/check_suite_corpus.py
+          done
       - name: Every recorded run manifest validates
         run: |
           shopt -s nullglob

@@ -439,7 +439,11 @@ function main(argv)
     csv = argval(argv, "--csv")
     verify_csv = argval(argv, "--verify-csv")
     diag_csv = argval(argv, "--diagnostics-csv")
-    regime = argval(argv, "--regime", "cpueinsum")
+    # The regime is the arm's own population label: two arms are two implementations, not one
+    # regime with a provider column, and a shared label made `cpueinsum` the regime of arms that
+    # link no cpueinsum at all. The recorder passes the descriptor's population label explicitly.
+    regime = argval(argv, "--regime", arm)
+    list_cells = "--list-cells" in argv
     family_arg = argval(argv, "--family")
     family_filter = family_arg === nothing ? nothing : Set(filter(!isempty, split(family_arg, ",")))
     default_ftb = parse(Int, get(ENV, "BENCH_FULL_TENSOR_BELOW", "0"))
@@ -447,10 +451,19 @@ function main(argv)
 
     BLAS.set_num_threads(threads)
     blas_threads = BLAS.get_num_threads()
-    Threads.nthreads() == threads ||
-        @warn "Julia runs $(Threads.nthreads()) threads, the campaign declares $threads"
-    blas_threads == threads ||
-        @warn "BLAS runs $blas_threads threads, the campaign declares $threads"
+    actual_threads = Threads.nthreads()
+    # A thread budget is declared, not inherited (AGENTS.md): if either pool is not the declared
+    # size, refuse the request rather than report the requested number as the effective one.
+    # `--list-cells` executes nothing, so it is exempt.
+    if !list_cells
+        actual_threads == threads ||
+            error("thread budget: Julia runs $actual_threads thread(s), the campaign declares " *
+                  "$threads (JULIA_NUM_THREADS=$(get(ENV, "JULIA_NUM_THREADS", "unset"))); " *
+                  "refusing to report the request as effective")
+        blas_threads == threads ||
+            error("thread budget: BLAS runs $blas_threads thread(s), the campaign declares " *
+                  "$threads; refusing to report the request as effective")
+    end
 
     available, skip_reason = load_arm_backend(arm)
 
@@ -461,21 +474,58 @@ function main(argv)
     print(verify_buf, "regime,family,dtype,order,m,n,k,batch,row,threads,status,note,sum,sum_sq,max_abs,weighted,tensor_file,output_elements\n")
     print(diags, "regime,family,dtype,m,n,k,batch,row,sum_re,sum_im,sum_sq,max_abs,weighted_re,weighted_im,status\n")
 
+    # The grid this run enumerates: one cell per requested family the corpus declares at
+    # `strategy` as float64. A requested family that is not executable is an error, never a
+    # shorter grid: a suite declaration must name exactly the product the arm can measure
+    # (scripts/julia/cells.py is the Python side of the same rule).
     files = sort(filter(f -> endswith(f, ".json"), readdir(instances_dir; join = true)))
+    corpus = Dict{String, Any}()
     for file in files
         d = JSON.parsefile(file)
-        name = String(d["name"])
-        if family_filter !== nothing && !(name in family_filter)
-            continue
+        corpus[String(d["name"])] = d
+    end
+    requested = family_filter === nothing ? Set(keys(corpus)) : family_filter
+    executable = String[]
+    dropped = Dict{String, String}()
+    for name in sort(collect(requested))
+        d = get(corpus, name, nothing)
+        if d === nothing
+            dropped[name] = "the corpus has no such instance"
+        elseif get(d, "format_string", nothing) === nothing
+            dropped[name] = "no format_string/shapes"
+        elseif !haskey(get(d, "paths", Dict()), strategy) ||
+               isempty(get(get(get(d, "paths", Dict()), strategy, Dict()), "path", []))
+            dropped[name] = "the corpus declares no paths.$strategy"
+        elseif String(get(d, "dtype", "")) != "float64"
+            dropped[name] = "dtype $(get(d, "dtype", "?")) is not float64"
+        else
+            push!(executable, name)
         end
-        format = get(d, "format_string", nothing)
-        format === nothing && continue
+    end
+    if !isempty(dropped)
+        detail = join(["$k: $v" for (k, v) in sort(collect(dropped))], "; ")
+        error("$(length(dropped)) requested family/families cannot be executed at paths.$strategy " *
+              "by the $arm arm ($detail); refusing to run a smaller grid")
+    end
+    if list_cells
+        for name in executable
+            d = corpus[name]
+            println("$(name),$(strategy),$(d["dtype"])")
+        end
+        return
+    end
+    if isempty(executable)
+        error("no family to run: --family was not given and $instances_dir has no float64 " *
+              "instance with a paths.$strategy entry")
+    end
+
+    for name in executable
+        d = corpus[name]
+        format = d["format_string"]
         shapes = [Vector{Int}(s) for s in d["shapes"]]
         paths = d["paths"]
-        haskey(paths, strategy) || continue
         path = [Vector{Int}(p) for p in paths[strategy]["path"]]
         dtype = String(d["dtype"])
-        dtype == "float64" || continue
 
         (operand_labels, output_labels) = parse_format(format)
         length(operand_labels) == length(shapes) ||
@@ -488,7 +538,7 @@ function main(argv)
             @printf(timing,
                 "%s,%s,%s,,1,1,,1,%s,%d,skipped,%s,,,,%d,%d,%d,%d,%d\n",
                 regime, name, dtype, strategy, threads, skip_reason,
-                threads, threads, length(shapes), input_len, out_elems)
+                actual_threads, blas_threads, length(shapes), input_len, out_elems)
             @printf(verify_buf,
                 "%s,%s,%s,,1,1,,1,%s,%d,skipped,%s,,,,,,%d\n",
                 regime, name, dtype, strategy, threads, skip_reason, out_elems)
@@ -536,7 +586,7 @@ function main(argv)
             @printf(timing,
                 "%s,%s,%s,,1,1,,1,%s,%d,ok,,%.9f,%.9f,[%s],%d,%d,%d,%d,%d\n",
                 regime, name, dtype, strategy, threads, total, per_item,
-                join((@sprintf("%.12f", x) for x in samples), ","), threads, blas_threads,
+                join((@sprintf("%.12f", x) for x in samples), ","), actual_threads, blas_threads,
                 length(shapes), input_len, length(result))
             println(stderr, "ok $name $strategy ($arm) $(round(med; digits = 4)) ms (sd $(round(sd; digits = 4)))")
         else

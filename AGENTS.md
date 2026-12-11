@@ -84,25 +84,50 @@ or two of sustained work, which is large enough to be mistaken for a kernel defe
 
 A thread budget is declared, not inherited. The harness builds its Rayon pool from the row's
 thread count, reads the pool size and the operation budget back, and refuses to report the
-request as effective if either was clamped; the recorder removes the ambient thread variables
-(`RAYON_NUM_THREADS`, `OMP_NUM_THREADS`) from the measured process's environment first.
+request as effective if either was clamped; the Julia runner does the same for
+`JULIA_NUM_THREADS`/`Threads.nthreads()` and for `BLAS.get_num_threads()` after
+`BLAS.set_num_threads(...)`, and writes the thread counts it read back, not the ones it asked
+for. The recorder removes the ambient thread variables (`RAYON_NUM_THREADS`, `OMP_NUM_THREADS`)
+from the measured process's environment first.
 `RAYON_NUM_THREADS` matters here: it also lowers `rayon::max_num_threads()`, which the harness
 checks a request against, so an inherited value would turn a declared budget into a refusal.
 
-Correctness precedes timing. `cpueinsum-bench verify` must report a clean grid for every
-population and thread budget before any timing pass; the recorder enforces this and publishes
-nothing otherwise. Every suite YAML declares `verify.arms` and `verify.full_tensor_below` (65536),
-and `verify-*.csv` emits the campaign-toolkit real-campaign columns (`sum`, `sum_sq`, `max_abs`,
-`weighted`, `status`, `tensor_file`, plus `output_elements`), with row-major `.f64` dumps written
-strictly below `verify.full_tensor_below` and kept out of git (`.gitignore`). For the Rust einsum
-suites (`einsum-opt_size`, `einsum-opt_flops`), `verify_args` also passes the legacy reference
-`data/reference/omeinsum-<strategy>.csv` that `cpueinsum-bench` at pin `124aa12d` reads. The
-isolated Julia arms live under `benchmarks/omeinsum/campaign.yaml` and
-`benchmarks/tensoroperations/campaign.yaml` (`scripts/julia/harness-omeinsum.sh` and
-`scripts/julia/harness-tensoroperations.sh`); a missing Julia runtime or package produces declared
-`skipped` rows rather than crashing. A suite whose reference is missing fails rather than passing
-quietly, and a page must not claim a cross-implementation check for a cell the reference does not
-cover.
+Correctness precedes timing. `cpueinsum-bench verify` (or the Julia harness's `verify`) must
+report a clean grid for every population and thread budget before any timing pass; the recorder
+looks for `all comparisons within tolerance` and publishes nothing otherwise. A cell that did not
+execute is a `skipped` row *and* a non-zero exit: the Julia harness exits 3 when no cell ran and 3
+when a `verify` cell was skipped, so "the CSV exists" is never read as "the grid ran".
+
+Two verify schemas exist and no single arm fills both, so what a suite may declare depends on the
+arm:
+
+* `cpueinsum-bench` at pin `124aa12d` writes `sum`, `sum_sq`, `max_abs`, `weighted`, `status`,
+  `tensor_file` and `output_elements`, but its weight is SplitMix64 on `i * golden` without the
+  golden-gamma step, i.e. the toolkit's `weight(i-1)`; its `verify --diagnostics-csv` is the
+  legacy column set (`sum_re`, `sum_im`, `sum_sq`, `max_abs`, `weighted_re`, `weighted_im`) and it
+  emits no tensor dump. Its cross-implementation evidence is the harness's own `--reference-csv`
+  check against `data/reference/omeinsum-<strategy>.csv` (legacy on both sides), which is what the
+  Rust suites' `verify_args` passes. `scripts/verify_columns.py` says why the legacy weighted sum
+  is never relabelled `weighted`.
+* the isolated Julia arms (`benchmarks/omeinsum/campaign.yaml`,
+  `benchmarks/tensoroperations/campaign.yaml`, `scripts/julia/harness-omeinsum.sh` and
+  `scripts/julia/harness-tensoroperations.sh`) do emit the canonical `weighted` and the gated
+  row-major `.f64` dumps; a missing Julia runtime or package produces declared `skipped` rows and
+  a non-zero exit.
+* no suite declares `verify.arms`/`verify.full_tensor_below` today. The toolkit's cross-arm join
+  reads the other arm's `verify-*.csv` from `data/verify/<arm>/<suite>/` and refuses a missing or
+  empty directory (there is no "nothing to compare, so it agrees"); no such file is committed,
+  because the Julia arms cannot be run on every host that records this campaign. Declaring the
+  join is a declaration plus the CSV, and `tests/test_campaign_contracts.py` fails a
+  `verify_dir` that is missing, empty or lacks the canonical columns.
+
+A declaration must equal the grid its arm enumerates, not a larger one. `scripts/check_suite_corpus.py`
+is that check and `ci.yml` runs it once per descriptor's `suites_dir`: the einsum and Julia suites
+must declare the pinned corpus minus the documented exclusions, every declared family must be
+executable at the suite's `paths.<strategy>` (`scripts/julia/cells.py`, the same rule the runner
+enforces - a family it cannot execute is an error, not a shorter grid), and a grouped suite must
+declare exactly the call records of one dtype in the capture its declared widths replay. A page
+must not claim a cross-implementation check for a cell the reference does not cover.
 
 ## Coverage is data, not an apology
 
@@ -145,9 +170,22 @@ python3 -m campaign_toolkit.declarations            # descriptor + suite declara
 python3 -m unittest discover -s tests -v            # fast deterministic contract tests
 python3 scripts/v2/validate_run.py data/v2-results/cpueinsum/*/*/*/run.yaml
 python3 scripts/v2/gen_index.py --check              # the committed index is regenerated
-# and declarations with CAMPAIGN_DESCRIPTOR=benchmarks/{omeinsum,tensoroperations,grouped-m4max,grouped-xeon9242}/campaign.yaml
+# per descriptor, and in CI: declarations + "the declaration is the enumerated grid"
+export CAMPAIGN_DESCRIPTOR=benchmarks/{omeinsum,tensoroperations,grouped-m4max,grouped-xeon9242}/campaign.yaml
+python3 -m campaign_toolkit.declarations
+python3 scripts/check_suite_corpus.py
 ```
 
-`.github/workflows/ci.yml` runs the first three, plus a check that the frozen suite still names
-exactly the pinned corpus's instances; it does not run the route campaign's lines. A rebuilt harness, a regenerated suite or a bumped pin
-is a change to what the numbers mean; say so in the commit message.
+`.github/workflows/ci.yml` runs the declarations for all five descriptors, the contract tests,
+and `scripts/check_suite_corpus.py` for each descriptor's `suites_dir`.
+
+`gen_index.py --check` is run for the default descriptor only, and deliberately not for the other
+four: their pins name a revision with no recorded publication (`omeinsum` and `tensoroperations` at
+`pins/tenferro-einsum-benchmark.rev`, the grouped descriptors at `pins/cpueinsum-rs-grouped.rev`),
+so the check fails with "no publication is recorded at all" until a run exists - by design, since
+the pin would otherwise claim a measurement that was never taken. The `result-v2/<suite>/` pages
+these descriptors carry say CI checks them; add the per-descriptor `gen_index.py --check` to
+`ci.yml` in the same change as the first recorded run, not before.
+
+A rebuilt harness, a regenerated suite or a bumped pin is a change to what the numbers mean; say
+so in the commit message.

@@ -82,7 +82,10 @@ report:
   index_generator: scripts/v2/gen_index.py
   setup_script: scripts/setup_extern_deps.sh
   verify_note: |-
-    Every cell below ran `{binary} verify` and emitted real-campaign scalar diagnostics (`sum`,
-    `sum_sq`, `max_abs`, `weighted`) plus row-major `.f64` full-tensor dumps below
-    `verify.full_tensor_below` for cross-implementation comparison against `cpueinsum` and
-    `tensoroperations`. Missing Julia packages are recorded as declared `skipped` rows.
+    Every cell ran `{binary} verify`, which recomputes the contraction outside the timed region and
+    emits the canonical scalar diagnostics (`sum`, `sum_sq`, `max_abs`, `weighted`) from its own
+    output buffer; a cell that did not run is a declared `skipped` row (missing Julia package or
+    runtime) and the harness exits non-zero. Row-major `.f64` full-tensor dumps are written only
+    when a suite declares `verify.full_tensor_below`, which only a cross-arm `verify.arms` join
+    sets; no suite declares one yet, so this page claims no dump and no cross-implementation
+    comparison it does not have.

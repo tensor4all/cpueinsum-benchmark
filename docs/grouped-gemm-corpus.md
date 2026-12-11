@@ -7,12 +7,16 @@ The raw `.jsonl.gz` captures stay external (materialised and SHA-256 verified by
 
 ## Captures
 
-| capture | sha256 (prefix) | records | calls (mult.) | f64 | c64 | jobs (distinct) | single-job calls | strided-run calls |
+Equal calls of a capture are one *distinct* call record with a multiplicity, so every
+column below except `distinct calls` counts *occurrences* (`x multi.`): `calls` is the call
+count, `jobs` the GEMM-job count, and the last three restrict those calls by kind.
+
+| capture | sha256 (prefix) | distinct calls | calls (x multi.) | f64 calls (x multi.) | c64 calls (x multi.) | jobs (x multi.) | single-job calls (x multi.) | calls with strided runs (x multi.) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `itebd-heff-b705d809-t4` | `3f48a98a7208` | 231 | 404 | 133 | 98 | 524 | 270 | 51 |
-| `itebd-heff-c853d94f-t16` | `96c0ff8cbf49` | 218 | 376 | 126 | 92 | 524 | 278 | 39 |
-| `itebd-heff-c853d94f-t96-x86_64` | `57ef0a598213` | 225 | 404 | 133 | 92 | 524 | 310 | 39 |
-| `itebd-heff-c96fb0c9-t4-x86_64` | `56c8830be1b8` | 176 | 300 | 103 | 73 | 524 | 128 | 63 |
+| `itebd-heff-b705d809-t4` | `3f48a98a7208` | 231 | 404 | 260 | 144 | 824 | 270 | 78 |
+| `itebd-heff-c853d94f-t16` | `96c0ff8cbf49` | 218 | 376 | 244 | 132 | 824 | 278 | 58 |
+| `itebd-heff-c853d94f-t96-x86_64` | `57ef0a598213` | 225 | 404 | 272 | 132 | 824 | 310 | 58 |
+| `itebd-heff-c96fb0c9-t4-x86_64` | `56c8830be1b8` | 176 | 300 | 198 | 102 | 824 | 128 | 98 |
 
 ## Work-bin distribution (`total m*k*n` per distinct call record)
 

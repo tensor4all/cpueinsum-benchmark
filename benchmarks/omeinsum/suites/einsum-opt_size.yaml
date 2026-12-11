@@ -4,7 +4,9 @@ description: |-
   The `tenferro-einsum-benchmark` instance corpus under `paths.opt_size`, executed by the isolated
   OMEinsum.jl arm (`scripts/julia/harness-omeinsum.sh`, `DynamicEinCode` forced through the
   corpus's declared contraction order). Shares the exact CSV schema and real-campaign verify
-  columns with the `cpueinsum` and `tensoroperations` arms.
+  columns with the `tensoroperations` arm; the `cpueinsum` (Rust) row is a separate arm whose
+  cross-implementation evidence is the harness's own `verify --reference-csv` against the
+  legacy-weight `data/reference/omeinsum-opt_size.csv`.
 invalidated_by:
 - data/instances/**
 stale_after: 20
@@ -13,7 +15,7 @@ optional_profiles:
 - zen5-cpu
 - zen2-cpu
 family_groups:
-  cpueinsum:
+  omeinsum:
   - bin_batched_matmul_b32_m64_n64_k64
   - bin_elementwise_mul_2048x2048
   - bin_matmul_256
@@ -43,8 +45,16 @@ workloads:
     suite (see `docs/verify-refusal-str_mps-varying-inner-product-200.md`).'
   - 'The declared identity is the numeric sentinel `n = 1`; real operand sizes travel in
     `case_m`/`case_n`/`case_k` and `output_elements`.'
-  - 'If Julia or `OMEinsum` is absent on the host, the arm emits declared `skipped` rows rather
-    than crashing.'
+  - 'If Julia or `OMEinsum` is absent on the host, the arm emits declared `skipped` rows and the
+    harness exits non-zero: a run whose cells did not all execute is not a clean verify and is
+    not recorded.'
+  - 'No `verify.arms` and no `verify.full_tensor_below`: the toolkit''s cross-arm join
+    (`campaign_toolkit.diagnostics.compare_arms`, canonical `weighted` plus the gated row-major
+    `.f64` dump) needs BOTH arms'' canonical `verify-*.csv` files committed under
+    `data/verify/<arm>/<suite>/`, and no such file exists yet for this corpus (the arms cannot run
+    on every machine that records this campaign). The join is a manual step: run both arms''
+    `verify` on one host, commit the two CSVs there, and only then declare them here. Until then
+    the truthful declaration is the run itself plus the Rust arm''s own `--reference-csv` check.'
 runs:
 - threads:
   - 1
@@ -58,9 +68,9 @@ runs:
   engines:
   - opt_size
   populations:
-  - regime: cpueinsum
+  - regime: omeinsum
     groups:
-    - cpueinsum
+    - omeinsum
     n:
     - '1'
     batch:
@@ -71,11 +81,3 @@ engines_doc:
     summary: 'OMEinsum.jl executing the corpus''s `paths.opt_size` order via `DynamicEinCode`.'
     identity: pinned in `scripts/julia/Manifest.toml` and reported in `binary-info.txt`
     caveat: First call per cell is warmed up outside the timed region so JIT compilation is not timed.
-verify:
-  full_tensor_below: 65536
-  arms:
-  - name: omeinsum
-  - name: cpueinsum
-    verify_dir: data/verify/cpueinsum/einsum-opt_size
-  - name: tensoroperations
-    verify_dir: data/verify/tensoroperations/einsum-opt_size

@@ -23,9 +23,7 @@ tables compare independent implementations rather than two schedules of one libr
 | `einsum-opt_size` | the corpus's `paths.opt_size` order — minimizes the largest intermediate |
 | `einsum-opt_flops` | the corpus's `paths.opt_flops` order — minimizes the operation count |
 
-Independent implementations run as separate provider arms sharing the same CSV schema and
-real-campaign `verify-*.csv` columns (`sum`, `sum_sq`, `max_abs`, `weighted`, `status`,
-`tensor_file`, with row-major `.f64` dumps only below `verify.full_tensor_below`):
+Independent implementations run as separate provider arms sharing the same CSV schema:
 
 | descriptor | arm | entry point |
 |---|---|---|
@@ -35,7 +33,26 @@ real-campaign `verify-*.csv` columns (`sum`, `sum_sq`, `max_abs`, `weighted`, `s
 
 Each Julia arm is isolated in its own project (`scripts/julia/Project.toml` + `Manifest.toml` for
 OMEinsum.jl; `scripts/julia/tensoroperations/Project.toml` for TensorOperations.jl): a missing
-Julia runtime or package emits declared `skipped` rows rather than crashing.
+Julia runtime or package emits declared `skipped` rows and the harness exits non-zero, so an arm
+that measured nothing is never read as a clean verify.
+
+What each arm can prove differs, and the suites say so rather than implying more:
+
+* `cpueinsum-bench` at the pin writes `sum`, `sum_sq`, `max_abs`, `weighted`, `status`,
+  `tensor_file` and `output_elements`, but its weight is SplitMix64 on `i * golden` without the
+  golden-gamma step — the toolkit's `weight(i-1)` — so its `verify --diagnostics-csv` is the
+  legacy column set and it emits no tensor dump. Its cross-implementation evidence is its own
+  `--reference-csv` check against `data/reference/omeinsum-<strategy>.csv`, passed through
+  `verify_args`.
+* the Julia arms do emit the canonical `weighted` and gated row-major `.f64` dumps, but nothing
+  joins them with another arm yet.
+* no suite declares `verify.arms`/`verify.full_tensor_below`: the toolkit's cross-arm join reads
+  the other arm's `verify-*.csv` from `data/verify/<arm>/<suite>/` and refuses a missing or empty
+  directory, and no such file is committed (the Julia arms cannot be run on every host that
+  records this campaign). Declaring it is a one-file change once the CSV exists, and
+  `tests/test_campaign_contracts.py` refuses a declaration whose `verify_dir` is missing, empty
+  or lacks the canonical columns.
+
 Every instance fixes its own extents, so the declared identity shape is the numeric sentinel
 `n = 1` and the real operand geometry travels in `case_m`/`case_n`/`case_k` (and
 `output_elements` in `verify-*.csv`).
@@ -73,6 +90,9 @@ python3 scripts/v2/record_run.py zen5-cpu einsum-opt_size
 
 # check that the committed index is what the generator produces
 python3 scripts/v2/gen_index.py --check
+
+# check that every suite declares exactly the grid its pinned corpus enumerates
+CAMPAIGN_DESCRIPTOR=benchmarks/omeinsum/campaign.yaml python3 scripts/check_suite_corpus.py
 ```
 
 The timing contract is frozen in the descriptor (`benchmarks/campaign.yaml`): median of 5

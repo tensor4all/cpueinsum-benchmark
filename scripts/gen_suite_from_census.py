@@ -13,6 +13,12 @@ The generated file is committed and then frozen; nothing rebuilds it. Re-running
 script against the same binary and corpus emits a byte-identical file, so a diff is a
 real change in the corpus or in the harness's census.
 
+The emitted suite carries no `verify` block. `verify.arms`/`verify.full_tensor_below` are
+the `campaign_toolkit.diagnostics` cross-arm schema, and the `cpueinsum` arm at the pin fills
+neither half (legacy `weight(i-1)` instead of the canonical `weighted`, and no tensor dump);
+its cross-implementation evidence is its own `verify --reference-csv` check, declared through
+`--verify-args`. `--full-tensor-below` is therefore rejected, not ignored.
+
 Usage:
     python3 scripts/gen_suite_from_census.py \
         --binary target/cpueinsum-rev/1030db32c860/bin/cpueinsum-bench \
@@ -84,8 +90,6 @@ CPU_SETS = ["4", "4-7"]
 STALE_AFTER = 20
 OPTIONAL_PROFILES = ["zen5-cpu", "zen2-cpu"]
 
-FULL_TENSOR_BELOW = 65536
-
 STRATEGY_DESCRIPTIONS = {
     "opt_size": (
         "The `tenferro-einsum-benchmark` instance corpus under the `paths.opt_size` contraction "
@@ -153,9 +157,12 @@ WORKLOADS = dict(
         "extents, so the declaration grid has one shape and the real operand shapes are the "
         "harness's `case_m` (operand count), `case_n` (total input elements) and `case_k` "
         "(output elements) columns, not geometry the toolkit compares.",
-        "This suite declares one contraction order and one library row (`cpueinsum`); cross-"
-        "implementation comparison is performed across separate provider arms (`omeinsum`, "
-        "`tensoroperations`) declared under `verify.arms` and joined on the published page.",
+        "This suite declares one contraction order and one library row (`cpueinsum`). The "
+        "cross-implementation check is the harness's own `verify --reference-csv` against the "
+        "OMEinsum.jl leg (`data/reference/omeinsum-{strategy}.csv`, passed through "
+        "`verify_args`); the Rust binary at the pinned revision emits no canonical "
+        "`weighted` and no full-tensor dump, so this suite declares no `verify.arms` "
+        "(cross-arm `verify-*.csv` join) and no `verify.full_tensor_below`.",
         "Every instance has unit batch, so a cost proportional to batch elements is invisible.",
         "One size per instance: a ratio here says nothing about a neighbouring instance, and "
         "the set is not a sweep.",
@@ -267,18 +274,6 @@ def read_census(path):
     return rows
 
 
-def verify_block(suite_id, full_tensor_below=FULL_TENSOR_BELOW):
-    """Cross-implementation verification declaration (`verify.arms` + `verify.full_tensor_below`)."""
-    return {
-        "full_tensor_below": int(full_tensor_below),
-        "arms": [
-            {"name": "cpueinsum"},
-            {"name": "omeinsum", "verify_dir": f"data/verify/omeinsum/{suite_id}"},
-            {"name": "tensoroperations", "verify_dir": f"data/verify/tensoroperations/{suite_id}"},
-        ],
-    }
-
-
 def build_suite(args, rows):
     families = sorted({row["family"] for row in rows})
     if not families:
@@ -293,6 +288,12 @@ def build_suite(args, rows):
     desc = (STRATEGY_DESCRIPTIONS[args.rows[0]]
             if len(args.rows) == 1 and args.rows[0] in STRATEGY_DESCRIPTIONS
             else DESCRIPTION)
+    strategy_name = args.rows[0] if len(args.rows) == 1 else ""
+    desc = desc.replace("{strategy}", strategy_name)
+    workloads = {
+        k: ([s.replace("{strategy}", strategy_name) for s in v] if isinstance(v, list) else v)
+        for k, v in WORKLOADS.items()
+    }
     suite = {
         "schema_version": 1,
         "id": suite_id,
@@ -304,7 +305,7 @@ def build_suite(args, rows):
         "required_profiles": [],
         "optional_profiles": list(OPTIONAL_PROFILES),
         "family_groups": {REGIME: families},
-        "workloads": {k: Block(v) if isinstance(v, str) else v for k, v in WORKLOADS.items()},
+        "workloads": {k: Block(v) if isinstance(v, str) else v for k, v in workloads.items()},
         "runs": [
             {
                 "threads": threads,
@@ -323,7 +324,10 @@ def build_suite(args, rows):
             }
         ],
         "engines_doc": {r: ENGINES_DOC[r] for r in args.rows if r in ENGINES_DOC},
-        "verify": verify_block(suite_id, getattr(args, "full_tensor_below", FULL_TENSOR_BELOW)),
+        # No `verify` block: the cpueinsum arm at the pinned revision emits neither the
+        # canonical `weighted` of `campaign_toolkit.diagnostics` nor a full-tensor dump, so a
+        # declared `verify.arms` would compare a quantity the arm does not produce (see
+        # `scripts/verify_columns.py`); its cross-implementation evidence is `verify_args`.
     }
     return suite, families, dtypes, threads
 
@@ -401,12 +405,18 @@ def main(argv=None):
     ap.add_argument("--verify-args", action="append", default=[],
                     help="extra arguments for the census `verify` (for example "
                          "--reference-csv PATH when the declaration carries a single row)")
-    ap.add_argument("--full-tensor-below", type=int, default=FULL_TENSOR_BELOW,
-                    help="element-count threshold for row-major full-tensor verification dumps "
-                         "(default: 65536)")
+    ap.add_argument("--full-tensor-below", type=int, default=None,
+                    help="accepted for compatibility and deliberately not declared: the "
+                         "cpueinsum arm at the pinned revision emits no full-tensor dump, so a "
+                         "threshold here would declare a gate no arm of this suite can meet")
     ap.add_argument("--workdir", default=None, type=pathlib.Path,
                     help="where the temporary census files go (default: target/census/cpueinsum)")
     args = ap.parse_args(argv)
+
+    if args.full_tensor_below is not None:
+        sys.exit("ERROR: --full-tensor-below is not declared for a cpueinsum suite: the Rust "
+                 "binary at the pin emits no full-tensor dump, so the gate could only be "
+                 "declared for an arm that cannot meet it (scripts/verify_columns.py)")
 
     if not args.binary.exists():
         sys.exit(f"ERROR: {args.binary} does not exist; build the harness first "
