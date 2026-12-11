@@ -15,6 +15,14 @@ The census is the same untimed `verify` the recorder runs, with the descriptor's
 `gen_suite_from_census.py`. Re-running against the same binary and corpus emits a byte-identical
 file.
 
+A suite carries no `verify` block. `verify.arms`/`verify.full_tensor_below` are the
+`campaign_toolkit.diagnostics` cross-arm schema (`sum`, `sum_sq`, `max_abs`, `weighted`, gated
+row-major `.f64` dumps), and `cpueinsum-replay` at `pins/cpueinsum-rs-grouped.rev` emits neither
+the canonical `weighted` nor a dump: its `verify` writes the census CSV only. The deterministic
+grouped check in `scripts/grouped_corpus.py` (`verify` subcommand, replaying each captured call's
+reference in Python and comparing the four scalars plus the gated dump) is a **manual tool**: it is
+not invoked by the recorder, so no suite may declare evidence it produces.
+
 Usage:
     CAMPAIGN_DESCRIPTOR=benchmarks/grouped-m4max/campaign.yaml python3 scripts/gen_grouped_suite.py \\
         --binary target/cpueinsum-rev/0b5d091afe7f/bin/cpueinsum-replay \\

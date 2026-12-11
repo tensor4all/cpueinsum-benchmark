@@ -9,3 +9,16 @@ __pycache__/
 # page, the history, an HTML copy of every result page, and the charts.
 /result-v2/cpueinsum/**/*.html
 /result-v2/cpueinsum/figures/
+/result-v2/omeinsum/**/*.html
+/result-v2/omeinsum/figures/
+/result-v2/tensoroperations/**/*.html
+/result-v2/tensoroperations/figures/
+
+# Full-tensor verification dumps emitted below verify.full_tensor_below (never committed, and
+# never re-checked: the scalars are what a later reader can re-verify against).
+*.f64
+**/tensors/
+
+# `data/verify/<arm>/<suite>/verify-*.csv` is the committed evidence of a cross-arm comparison:
+# the recorder joins a run's own verify CSV against the other arm's file in that directory, so
+# the directory is tracked. A missing or empty directory is a refusal, never a clean check.

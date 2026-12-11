@@ -1,0 +1,91 @@
+schema_version: 1
+id: tensoroperations
+
+# TensorOperations.jl provider arm for the einsum corpus (#3), path-forced through the
+# corpus's `paths.<strategy>.path` via `TensorOperations.tensorcontract!`. Selected with
+# `CAMPAIGN_DESCRIPTOR=benchmarks/tensoroperations/campaign.yaml`. Isolated from `omeinsum`
+# and `cpueinsum`: a missing Julia package produces declared `skipped` rows rather than crashing.
+measured:
+  name: tensoroperations-jl
+  url: https://github.com/tensor4all/tenferro-einsum-benchmark
+  pin_file: pins/tenferro-einsum-benchmark.rev
+  extern_dir: extern/tenferro-einsum-benchmark
+  build_script: scripts/julia/build_arm.sh
+  binary: harness-tensoroperations.sh
+  harness_args: ["--instances", "extern/tenferro-einsum-benchmark/data/instances"]
+  pin_env:
+    rev: JULIA_ARM_REV
+    dirty: JULIA_ARM_DIRTY
+    dir: JULIA_ARM_DIR
+    features: BUILD_FEATURES
+    bin_dir: BIN_DIR
+  protocol: campaign
+
+identities: [library]
+
+profiles_file: benchmarks/profiles.yaml
+suites_dir: benchmarks/tensoroperations/suites
+data_dir: data/v2-results/tensoroperations
+result_dir: result-v2/tensoroperations
+
+engines:
+  opt_size: tensoroperations
+  opt_flops: tensoroperations
+
+vendor_providers: []
+external_providers: [tensoroperations]
+
+vendor_env:
+  - JULIA_NUM_THREADS
+  - OPENBLAS_NUM_THREADS
+  - OMP_NUM_THREADS
+  - MKL_NUM_THREADS
+
+csv_columns:
+  - regime
+  - family
+  - dtype
+  - order
+  - m
+  - n
+  - k
+  - batch
+  - row
+  - threads
+  - total_ms
+  - per_item_us
+  - status
+  - note
+  - samples_ms
+  - rayon_threads
+  - vendor_threads
+  - case_m
+  - case_n
+  - case_k
+
+page_name: "{library12}{version}{dirty}{timing}"
+
+default_invalidated_by:
+  - data/instances/**
+
+timing:
+  version: 2
+  aa: 2
+  reps: 5
+  prime_ms: 250
+
+report:
+  verdicts: false
+  library_label: corpus commit
+  provider_label: TensorOperations.jl arm
+  harness_label: harness commit
+  index_generator: scripts/v2/gen_index.py
+  setup_script: scripts/setup_extern_deps.sh
+  verify_note: |-
+    Every cell ran `{binary} verify`, which recomputes the contraction outside the timed region and
+    emits the canonical scalar diagnostics (`sum`, `sum_sq`, `max_abs`, `weighted`) from its own
+    output buffer; a cell that did not run is a declared `skipped` row (missing Julia package or
+    runtime) and the harness exits non-zero. Row-major `.f64` full-tensor dumps are written only
+    when a suite declares `verify.full_tensor_below`, which only a cross-arm `verify.arms` join
+    sets; no suite declares one yet, so this page claims no dump and no cross-implementation
+    comparison it does not have.
