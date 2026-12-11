@@ -44,6 +44,7 @@ REGIME = "grouped"
 ROWS = ["sequential", "outer", "auto", "inner", "blas"]
 DTYPE_OF_RECORD = {"F64": "float64", "C64": "complex128"}
 STALE_AFTER = 20
+FULL_TENSOR_BELOW = 65536
 
 ENGINES_DOC = {
     "sequential": dict(
@@ -271,6 +272,10 @@ def main(argv=None):
         "engines_doc": {row: doc for row, doc in
                         {**ENGINES_DOC, "blas": blas_doc(d["engines"]["blas"])}.items()
                         if row in engine_rows},
+        "verify": {
+            "full_tensor_below": FULL_TENSOR_BELOW,
+            "arms": [{"name": "cpueinsum-replay"}],
+        },
     }
     expected = check_coverage(suite, rows)
     header = [

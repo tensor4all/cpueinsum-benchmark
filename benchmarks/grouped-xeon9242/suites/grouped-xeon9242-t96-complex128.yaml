@@ -181,3 +181,7 @@ engines_doc:
       another.'
     identity: as `sequential`
     caveat: The only native route that gives a one-job call more than one thread.
+verify:
+  full_tensor_below: 65536
+  arms:
+  - name: cpueinsum-replay
