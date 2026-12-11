@@ -7,11 +7,13 @@ equals the grid the arm's own enumeration produces. This check compares the two 
 `suites_dir` of a campaign descriptor, and it is the reason `ci.yml` runs it once per descriptor:
 
 * the Rust einsum suites (`benchmarks/suites`) declare the instance corpus minus the documented
-  exclusions (`gen_suite_from_census.py::EXCLUDED`), at one strategy per suite;
+  exclusions (`gen_suite_from_census.py::EXCLUDED`), at one strategy per suite, and every declared
+  family must have `format_string`/`shapes`, a non-empty `paths.<strategy>.path`, and a dtype
+  covered by the suite's declared `dtypes`;
 * the isolated Julia arms (`benchmarks/omeinsum/suites`, `benchmarks/tensoroperations/suites`)
-  declare the same corpus, and every declared family must be executable at the suite's strategy
-  (`scripts/julia/cells.py`, the Python side of the runner's own rule - a family the runner would
-  `continue` past is a cell no arm measures);
+  declare the same corpus, and every declared family must additionally satisfy the Julia runner's
+  `dtype == "float64"` rule (`scripts/julia/cells.py`, the Python side of the runner's own rule -
+  a family the runner would refuse is a cell no arm measures);
 * the grouped-GEMM suites (`benchmarks/grouped-m4max/suites`, `benchmarks/grouped-xeon9242/suites`)
   declare the call records of one dtype in the capture their declared widths replay, as assigned
   by the descriptor's `--width-capture`.
@@ -59,9 +61,34 @@ def width_captures(args: list[str]) -> dict[int, str]:
     return out
 
 
-def check_einsum_suites(suites, instances_dir: pathlib.Path, problems: list[str]) -> None:
-    corpus = set(julia_cells.load_instances(instances_dir))
+JULIA_ARMS = frozenset({"omeinsum", "tensoroperations"})
+
+
+def _rust_reason(instance: dict, strategy: str, allowed_dtypes: set[str] | None) -> str | None:
+    """Why the Rust harness cannot execute this instance under `strategy`, or None if it can."""
+    if "format_string" not in instance or "shapes" not in instance:
+        return "no format_string/shapes"
+    paths = instance.get("paths") or {}
+    if strategy not in paths or not (paths[strategy] or {}).get("path"):
+        declared = ", ".join(sorted(paths)) or "none"
+        return f"the corpus declares no paths.{strategy} (declared: {declared})"
+    dtype = instance.get("dtype")
+    if allowed_dtypes is not None and dtype not in allowed_dtypes:
+        return f"dtype {dtype!r} is not in the suite's declared dtypes {sorted(allowed_dtypes)}"
+    return None
+
+
+def check_einsum_suites(
+    suites,
+    instances_dir: pathlib.Path,
+    problems: list[str],
+    *,
+    arm: str | None = None,
+) -> None:
+    instances = julia_cells.load_instances(instances_dir)
+    corpus = set(instances)
     expected = corpus - set(gen_suite_from_census.EXCLUDED)
+    is_julia_arm = arm is None or arm in JULIA_ARMS
     for suite in suites:
         declared = declared_families(suite)
         if declared != expected:
@@ -70,12 +97,26 @@ def check_einsum_suites(suites, instances_dir: pathlib.Path, problems: list[str]
                 f"{sorted(declared - expected)}; in the corpus but not declared "
                 f"{sorted(expected - declared)}"
             )
-        for row in suite["runs"][0]["engines"]:
-            _cells, dropped = julia_cells.select_cells(instances_dir, row, declared)
+        run = suite["runs"][0]
+        allowed_dtypes = set(run["dtypes"]) if "dtypes" in run else None
+        for row in run["engines"]:
+            if is_julia_arm:
+                _cells, dropped = julia_cells.select_cells(instances_dir, row, declared)
+            else:
+                dropped = {}
+                for family in sorted(declared):
+                    inst = instances.get(family)
+                    if inst is None:
+                        dropped[family] = "the corpus has no such instance"
+                        continue
+                    reason = _rust_reason(inst, row, allowed_dtypes)
+                    if reason is not None:
+                        dropped[family] = reason
+            arm_label = arm or "einsum"
             for family, reason in sorted(dropped.items()):
                 problems.append(
-                    f"{suite['id']}: declares {family}, which no arm can execute at "
-                    f"paths.{row}: {reason}"
+                    f"{suite['id']}: declares {family}, which the {arm_label} arm cannot execute "
+                    f"at paths.{row}: {reason}"
                 )
 
 
@@ -161,7 +202,7 @@ def check(descriptor_path: pathlib.Path, root: pathlib.Path = ROOT) -> list[str]
         )
         if not instances_dir.is_dir():
             return [f"{instances_dir}: missing (run scripts/setup_extern_deps.sh)"]
-        check_einsum_suites(suites, instances_dir, problems)
+        check_einsum_suites(suites, instances_dir, problems, arm=descriptor.get("id"))
     if not problems:
         total = sum(len(declared_families(s)) for s in suites)
         print(f"{descriptor['suites_dir']}: {len(suites)} suite(s), {total} declared family "

@@ -227,6 +227,58 @@ class TestDeclarationsAndSplit(unittest.TestCase):
             self.assertNotIn("verify", suite)
             self.assertEqual(suite["verify_args"][0], "--reference-csv")
 
+    def test_julia_suites_declare_regime_equal_to_provider(self):
+        """Each Julia suite's `populations[0].regime` must equal the arm's own provider.
+
+        Two Julia arms are two implementations, not one `cpueinsum` population with different
+        providers; asserting this per suite prevents the regime from regressing back to
+        `cpueinsum` while CI stays green.
+        """
+        checked = 0
+        for rel in (
+            "benchmarks/omeinsum/campaign.yaml",
+            "benchmarks/tensoroperations/campaign.yaml",
+        ):
+            desc = yaml.safe_load((ROOT / rel).read_text())
+            suites = sorted((ROOT / desc["suites_dir"]).glob("*.yaml"))
+            self.assertTrue(suites, f"{rel} has no suites")
+            for suite_path in suites:
+                checked += 1
+                suite = yaml.safe_load(suite_path.read_text())
+                populations = suite["runs"][0]["populations"]
+                self.assertTrue(populations, f"{suite_path} has no populations")
+                regime = populations[0]["regime"]
+                for engine in suite["runs"][0]["engines"]:
+                    provider = desc["engines"][engine]
+                    self.assertEqual(
+                        regime, provider,
+                        f"{suite_path.relative_to(ROOT)}: populations[0].regime={regime!r} "
+                        f"must equal the arm's provider {provider!r}",
+                    )
+                    self.assertEqual(
+                        suite["engines_doc"][engine]["provider"], provider,
+                        f"{suite_path.relative_to(ROOT)}: engines_doc[{engine!r}].provider "
+                        f"must equal {provider!r}",
+                    )
+        self.assertEqual(checked, 4)
+
+    def test_index_pages_boilerplate_matches_ci_enforcement(self):
+        """Only descriptors checked by CI may claim CI checks their `INDEX.md`/`HISTORY.md`."""
+        sys.path.insert(0, str(ROOT / "scripts" / "v2"))
+        import gen_index as local_gen_index
+
+        for rel in ALL_DESCRIPTORS:
+            desc = yaml.safe_load((ROOT / rel).read_text())
+            result_dir = ROOT / desc["result_dir"]
+            in_ci = desc["id"] in local_gen_index.CI_CHECKED_DESCRIPTORS
+            for name in ("INDEX.md", "HISTORY.md"):
+                text = (result_dir / name).read_text()
+                if in_ci:
+                    self.assertIn("CI checks that", text, f"{rel} {name}")
+                else:
+                    self.assertNotIn("CI checks that", text, f"{rel} {name}")
+                    self.assertIn("not yet\nenabled in CI", text, f"{rel} {name}")
+
     def test_gen_suite_builder_emits_no_verify_block(self):
         class FakeArgs:
             out = pathlib.Path("benchmarks/suites/einsum-opt_size.yaml")
@@ -284,6 +336,40 @@ class TestDeclaredProductIsTheEnumeratedGrid(unittest.TestCase):
         problems: list[str] = []
         check_suite_corpus.check_einsum_suites([suite], instances, problems)
         self.assertTrue(any("str_mps_varying_inner_product_200" in p for p in problems), problems)
+
+    def test_check_einsum_suites_keys_float64_rule_on_arm(self):
+        """Julia arms require float64; the Rust arm checks against the suite's declared dtypes."""
+        import check_suite_corpus
+
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = pathlib.Path(tmp) / "instances"
+            corpus.mkdir()
+            inst = {
+                "name": "tiny_c128_dot",
+                "format_string": "i,i->",
+                "shapes": [[4], [4]],
+                "dtype": "complex128",
+                "paths": {"opt_size": {"path": [[0, 1]]}},
+            }
+            (corpus / "tiny_c128_dot.json").write_text(json.dumps(inst) + "\n")
+            suite = {
+                "id": "einsum-c128",
+                "family_groups": {"g": ["tiny_c128_dot"]},
+                "runs": [{"engines": ["opt_size"], "dtypes": ["complex128"]}],
+            }
+            rust_problems: list[str] = []
+            check_suite_corpus.check_einsum_suites([suite], corpus, rust_problems, arm="cpueinsum")
+            self.assertEqual(rust_problems, [], rust_problems)
+
+            for julia_arm in ("omeinsum", "tensoroperations"):
+                julia_problems: list[str] = []
+                check_suite_corpus.check_einsum_suites(
+                    [suite], corpus, julia_problems, arm=julia_arm
+                )
+                self.assertTrue(
+                    any("not float64" in p for p in julia_problems),
+                    f"{julia_arm} must reject non-float64 instances: {julia_problems}",
+                )
 
     def test_every_julia_suite_declares_only_executable_cells(self):
         import cells as julia_cells
