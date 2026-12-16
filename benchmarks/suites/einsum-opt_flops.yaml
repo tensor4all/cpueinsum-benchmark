@@ -20,6 +20,7 @@ required_profiles: []
 optional_profiles:
 - zen5-cpu
 - zen2-cpu
+- gha-linux-cpu
 family_groups:
   cpueinsum:
   - bin_batched_matmul_b32_m64_n64_k64

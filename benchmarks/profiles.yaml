@@ -24,3 +24,22 @@ profiles:
   # `campaign_toolkit/profiles/xeon9242-cpu.yaml`: an exclusive lg compute node, 4 NUMA nodes of
   # 24 cores. Its `numa` block states the NUMA conditions its pages must carry.
   - xeon9242-cpu
+  # The hosted runner of the weekly CI recording (#28), declared inline: only this campaign
+  # measures it. Its rows are reference-quality indicators only and are never put beside the
+  # dedicated-host rows above. The VM exposes no `cpufreq`, so no governor or boost state can be
+  # recorded: the recorder reads none and refuses nothing.
+  - name: gha-linux-cpu
+    role: measurement
+    description: >-
+      A GitHub-hosted `ubuntu-latest` runner (4 vCPU, 16 GiB, CPU model varies between hosts),
+      measured inside the published CPU benchmark image (`shinaoka/tenferro-bench-cpu`, pinned
+      by digest in the workflow). No frequency control is exposed, so the power state of a row
+      is not known and not set. Its rows are a coarse trend between the manual dedicated-host
+      recordings, never comparable with them.
+    cpu: GitHub-hosted `ubuntu-latest` VM (4 vCPU; model varies per host)
+    logical_cpus: 4
+    # The suites' own budgets fit this container: 1T keeps the observer on the other three CPUs,
+    # and the 4T row measures every CPU the container has and therefore declares no observer.
+    thread_rows:
+      - {threads: 1, measured: "0", observer: "1-3"}
+      - {threads: 4, measured: "0-3", observer: ""}
