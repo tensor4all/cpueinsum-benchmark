@@ -1,0 +1,134 @@
+name: benchmark-weekly-linux-cpu
+
+# The cpueinsum einsum suites, recorded once a week on a GitHub-hosted runner inside the published
+# CPU benchmark image (tensor4all/docker-images, `cpu/Dockerfile`), so the pinned `cpueinsum-rs`
+# revision is known to build, verify and measure on the instance corpus without a hand-run
+# recording.
+#
+# The runner is shared and noisy, so the rows it records belong to their own profile and are never
+# put beside the dedicated-host numbers. This job records only: `--no-publish` keeps every run's
+# manifest and CSVs as an artifact and writes no result page, so nothing reaches `main` from here.
+on:
+  schedule:
+    # Sunday 18:37 UTC = Monday 03:37 JST: weekly, off-peak, not on the hour.
+    - cron: "37 18 * * 0"
+  workflow_dispatch:
+    inputs:
+      cpueinsum_ref:
+        description: "cpueinsum-rs commit to measure (default: pins/cpueinsum-rs.rev)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-weekly-linux-cpu
+  cancel-in-progress: false
+
+env:
+  # `shinaoka/tenferro-bench-cpu:cpu-20261215`, pinned by the digest the tensor4all/docker-images
+  # README lists for that tag. Never pull the tag: a moved tag would silently change the toolchain.
+  IMAGE: shinaoka/tenferro-bench-cpu@sha256:49ae13ac96ee130891d455d594ab7178a43fe897de55dbe2122c31335a88fb73
+  PROFILE: gha-linux-cpu
+
+jobs:
+  linux-cpu:
+    if: github.repository == 'tensor4all/cpueinsum-benchmark'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout the campaign
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Free the runner's disk for the ~11 GB image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                      /opt/hostedtoolcache /usr/local/share/powershell
+          docker image prune -af
+          df -h /
+
+      - name: Pull the pinned image
+        # Its own step: a failed pull fails here, before a checkout or a build costs minutes.
+        run: |
+          set -euo pipefail
+          echo "pulling $IMAGE"
+          docker pull "$IMAGE"
+
+      - name: Container smoke check
+        run: docker run --rm "$IMAGE" bash -lc 'cargo --version && rustc --version && echo SMOKE_OK'
+
+      - name: Materialise the measured revision and the instance corpus
+        env:
+          REF: ${{ inputs.cpueinsum_ref }}
+        run: |
+          set -euo pipefail
+          ./scripts/setup_extern_deps.sh
+          if [ -n "${REF:-}" ]; then
+            git -C extern/cpueinsum-rs fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*' --tags
+            git -C extern/cpueinsum-rs checkout --quiet --detach "$REF"
+            echo "workflow_dispatch asked for $REF; the pin was not used"
+          fi
+          git -C extern/cpueinsum-rs log --oneline -1
+          echo "runner cores: $(nproc)"
+
+      - name: Record einsum-opt_size
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016
+          script=$(cat <<'SCRIPT'
+            set -euo pipefail
+            # The checkout is mounted from the runner (uid 1001) while the container runs as root.
+            git config --global --add safe.directory '*'
+            python3 -m pip install --quiet --break-system-packages -r requirements.txt
+            python3 scripts/v2/record_run.py "$PROFILE" einsum-opt_size --no-publish
+          SCRIPT
+          )
+          docker run --rm -e PROFILE -v "$PWD:/work" -w /work "$IMAGE" bash -lc "$script"
+
+      - name: Record einsum-opt_flops
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016
+          script=$(cat <<'SCRIPT'
+            set -euo pipefail
+            git config --global --add safe.directory '*'
+            python3 -m pip install --quiet --break-system-packages -r requirements.txt
+            python3 scripts/v2/record_run.py "$PROFILE" einsum-opt_flops --no-publish
+          SCRIPT
+          )
+          docker run --rm -e PROFILE -v "$PWD:/work" -w /work "$IMAGE" bash -lc "$script"
+
+      - name: Record the image the run was taken in
+        # `run.yaml` has no image field, so the digest travels with the artifact instead of being
+        # inferred from a tag later.
+        if: always() && hashFiles('data/v2-results/**') != ''
+        run: |
+          mkdir -p _benchmark_artifact
+          echo "$IMAGE" > _benchmark_artifact/image.txt
+          echo "image: \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Archive the recorded runs
+        if: always() && hashFiles('data/v2-results/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-cpu-benchmark-results-${{ github.run_id }}-attempt${{ github.run_attempt }}
+          path: |
+            data/v2-results/
+            _benchmark_artifact/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Archive build and collection diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-cpu-benchmark-diagnostics-${{ github.run_id }}-attempt${{ github.run_attempt }}
+          path: |
+            data/v2-results/
+            result-v2/
+            target/
+          retention-days: 90
+          if-no-files-found: warn
