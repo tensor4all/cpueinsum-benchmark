@@ -584,7 +584,7 @@ function main(argv)
             total = med
             per_item = total * 1000.0
             @printf(timing,
-                "%s,%s,%s,,1,1,,1,%s,%d,ok,,%.9f,%.9f,[%s],%d,%d,%d,%d,%d\n",
+                "%s,%s,%s,,1,1,,1,%s,%d,ok,,%.9f,%.9f,\"[%s]\",%d,%d,%d,%d,%d\n",
                 regime, name, dtype, strategy, threads, total, per_item,
                 join((@sprintf("%.12f", x) for x in samples), ","), actual_threads, blas_threads,
                 length(shapes), input_len, length(result))
