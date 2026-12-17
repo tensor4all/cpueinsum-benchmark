@@ -78,12 +78,14 @@ protocol of its own; the copy here is the pinned one and is covered by
 measured checkout ever grows `benchmarks/scripts/`, switch the descriptor to
 `protocol: measured` and delete the copy.
 
-`gha-linux-cpu` is the second exception, and it is the same kind of declared one: the weekly
+`gha-linux-cpu` is another declared exception, alongside the Xeon grouped-GEMM campaign
+(`benchmarks/grouped-xeon9242/campaign.yaml`), whose lg nodes cannot switch off turbo. The weekly
 hosted run (`.github/workflows/benchmark-weekly-linux-cpu.yml`, #28) measures a GitHub-hosted
 `ubuntu-24.04` runner whose VM exposes no `cpufreq`, so the workflow sets `FBENCH_ALLOW_BOOST=1`
-and the run records enabled boost as an explicit deviation instead of a boost-off state it cannot
-observe. Its rows are `role: development` indicators, recorded with `--no-publish`: they are never
-put beside a dedicated-host page, and nothing from them reaches `main` or Pages.
+only to suppress the recorder's refusal; the power state is unobservable and is not recorded
+(`run.yaml` has no boost key and `freq_khz` is null). Its rows are `role: development`
+indicators, recorded with `--no-publish`: they are never put beside a dedicated-host page, and
+nothing from them reaches `main` or Pages.
 
 Priming is **time-based** (250 ms of wall time per cell) and identical on every row. A fixed
 call count is not a substitute: after an idle gate this host reads low for the first second

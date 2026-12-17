@@ -74,8 +74,9 @@ jobs:
           git -C extern/cpueinsum-rs log --oneline -1
           echo "runner cores: $(nproc)"
 
-      # Hosted runners have no cpufreq control. Record enabled boost as an explicit deviation:
-      # if published, the run is marked boost-on and is not comparable with boost-off hosts.
+      # Hosted runners expose no cpufreq. FBENCH_ALLOW_BOOST=1 only suppresses the recorder's
+      # refusal: the boost/governor state is unobservable and is not recorded (run.yaml carries
+      # no boost key and freq_khz is null).
       - name: Record both strategies for all three providers
         run: |
           set -euo pipefail
