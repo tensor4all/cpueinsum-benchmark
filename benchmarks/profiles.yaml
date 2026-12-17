@@ -29,7 +29,7 @@ profiles:
   # dedicated-host rows above. The VM exposes no `cpufreq`, so no governor or boost state can be
   # recorded: the recorder reads none and refuses nothing.
   - name: gha-linux-cpu
-    role: measurement
+    role: development
     description: >-
       A GitHub-hosted `ubuntu-24.04` runner (4 vCPU, 16 GiB, CPU model varies between hosts),
       measured inside the published CPU benchmark image (`shinaoka/tenferro-bench-cpu`, pinned
