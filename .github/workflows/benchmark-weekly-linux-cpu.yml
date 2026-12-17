@@ -74,6 +74,8 @@ jobs:
           git -C extern/cpueinsum-rs log --oneline -1
           echo "runner cores: $(nproc)"
 
+      # Hosted runners have no cpufreq control. Record enabled boost as an explicit deviation:
+      # if published, the run is marked boost-on and is not comparable with boost-off hosts.
       - name: Record both strategies for all three providers
         run: |
           set -euo pipefail
@@ -101,7 +103,7 @@ jobs:
             done
           SCRIPT
           )
-          docker run --rm -e PROFILE -v "$PWD:/work" -w /work "$IMAGE" bash -lc "$script"
+          docker run --rm -e PROFILE -e FBENCH_ALLOW_BOOST=1 -v "$PWD:/work" -w /work "$IMAGE" bash -lc "$script"
 
       - name: Record the image the run was taken in
         # `run.yaml` has no image field, so the digest travels with the artifact instead of being
