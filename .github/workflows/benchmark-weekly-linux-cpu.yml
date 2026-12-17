@@ -35,7 +35,7 @@ env:
 jobs:
   linux-cpu:
     if: github.repository == 'tensor4all/cpueinsum-benchmark'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
       - name: Checkout the campaign
@@ -74,29 +74,31 @@ jobs:
           git -C extern/cpueinsum-rs log --oneline -1
           echo "runner cores: $(nproc)"
 
-      - name: Record einsum-opt_size
+      - name: Record both strategies for all three providers
         run: |
           set -euo pipefail
-          # shellcheck disable=SC2016
           script=$(cat <<'SCRIPT'
             set -euo pipefail
-            # The checkout is mounted from the runner (uid 1001) while the container runs as root.
-            git config --global --add safe.directory '*'
+            git config --global --add safe.directory /work
+            git config --global --add safe.directory /work/extern/cpueinsum-rs
+            git config --global --add safe.directory /work/extern/tenferro-einsum-benchmark
             python3 -m pip install --quiet --break-system-packages -r requirements.txt
-            python3 scripts/v2/record_run.py "$PROFILE" einsum-opt_size --no-publish
-          SCRIPT
-          )
-          docker run --rm -e PROFILE -v "$PWD:/work" -w /work "$IMAGE" bash -lc "$script"
 
-      - name: Record einsum-opt_flops
-        run: |
-          set -euo pipefail
-          # shellcheck disable=SC2016
-          script=$(cat <<'SCRIPT'
-            set -euo pipefail
-            git config --global --add safe.directory '*'
-            python3 -m pip install --quiet --break-system-packages -r requirements.txt
-            python3 scripts/v2/record_run.py "$PROFILE" einsum-opt_flops --no-publish
+            # Fail before recording if an arm would fall back to dependency-missing cells.
+            julia --project=scripts/julia -e 'using Pkg; Pkg.instantiate(); import OMEinsum, JSON'
+            julia --project=scripts/julia/tensoroperations -e 'using Pkg; Pkg.instantiate(); import TensorOperations, JSON'
+
+            # Release commits whose trees match the two Julia Manifest.toml package trees.
+            identities=$(mktemp)
+            trap 'rm -f "$identities"' EXIT
+            printf '%s\n' '[{"name":"omeinsum","version":"0.9.4","commit":"909efd689e2687c4947248acd266c5f9b44f8f17"},{"name":"tensoroperations","version":"5.8.5","commit":"9bbca32216350a882d14e2b38e961e4e570471c7"}]' > "$identities"
+            for suite in einsum-opt_size einsum-opt_flops; do
+              python3 scripts/v2/record_run.py "$PROFILE" "$suite" --no-publish
+              for arm in omeinsum tensoroperations; do
+                CAMPAIGN_DESCRIPTOR="benchmarks/$arm/campaign.yaml" \
+                  python3 scripts/v2/record_run.py "$PROFILE" "$suite" --external-provider-json "$identities" --no-publish
+              done
+            done
           SCRIPT
           )
           docker run --rm -e PROFILE -v "$PWD:/work" -w /work "$IMAGE" bash -lc "$script"

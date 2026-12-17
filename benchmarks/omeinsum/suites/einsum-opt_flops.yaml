@@ -13,6 +13,7 @@ stale_after: 20
 required_profiles: []
 optional_profiles:
 - zen5-cpu
+- gha-linux-cpu
 - zen2-cpu
 family_groups:
   omeinsum:
