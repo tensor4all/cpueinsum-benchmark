@@ -19,8 +19,10 @@ rather than being implied by the other arm's page.
 | suite | profile | vendor | revision | version | date | coverage | status | page |
 |---|---|---|---|---|---|---|---|---|
 | `einsum-opt_flops` | `zen5-cpu` (optional) | - | - | - | - | - | missing | - |
+| `einsum-opt_flops` | `gha-linux-cpu` (optional) | - | - | - | - | - | missing | - |
 | `einsum-opt_flops` | `zen2-cpu` (optional) | - | - | - | - | - | missing | - |
 | `einsum-opt_size` | `zen5-cpu` (optional) | - | - | - | - | - | missing | - |
+| `einsum-opt_size` | `gha-linux-cpu` (optional) | - | - | - | - | - | missing | - |
 | `einsum-opt_size` | `zen2-cpu` (optional) | - | - | - | - | - | missing | - |
 
 `missing` is a normal cell, not an error: the campaign is not run on every
