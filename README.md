@@ -116,9 +116,13 @@ GitHub-hosted runner, inside the published CPU benchmark image
 manual recordings: `einsum-opt_size` and `einsum-opt_flops` on all three provider arms, under the
 `gha-linux-cpu` profile.
 
-**Quality level.** The profile is `role: development` (`benchmarks/profiles.yaml`). A hosted
+**Quality level.** The profile is `role: development` and `pinned: true`
+(`benchmarks/profiles.yaml`): the thread rows pin 1T to CPU 0 with observer CPUs 1-3 and 4T to
+CPUs 0-3, and the protocol's idle gate does run — this arm is pinned, not best-effort. A hosted
 runner is shared and noisy, and its VM exposes no `cpufreq`, so the power state of a row is
-unknown: the workflow records enabled boost as an explicit deviation (`FBENCH_ALLOW_BOOST=1`).
+unobservable: the workflow sets `FBENCH_ALLOW_BOOST=1` only to suppress the recorder's refusal,
+and the boost/governor state is not recorded (`run.yaml` has no boost key and `freq_khz` is
+null).
 The dedicated-host pages stay canonical; `gha-linux-cpu` rows are a coarse trend and are **never**
 put in the same table or comparison as `zen5-cpu` or another dedicated-host profile.
 
@@ -140,8 +144,10 @@ not with a number quoted here.
 
 **These runs publish nothing.** The recorder arms run with `--no-publish`, so nothing reaches
 `main` and Pages from the weekly job; the raw bundle stays in the artifact and the numbers are
-read from it. The `gha-linux-cpu` row of each `result-v2/<suite>/INDEX.md` therefore reads
-`missing` until a run is ingested by hand.
+read from it. The `gha-linux-cpu` row of each provider arm's index
+(`result-v2/cpueinsum/INDEX.md`, `result-v2/omeinsum/INDEX.md`,
+`result-v2/tensoroperations/INDEX.md`) therefore reads `missing` until a run is ingested by
+hand.
 
 **Dispatching it by hand**, on `main`, optionally at a chosen `cpueinsum-rs` commit (default: the
 pin in `pins/cpueinsum-rs.rev`):
