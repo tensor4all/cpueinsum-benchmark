@@ -107,6 +107,53 @@ corpus on its command line, and the descriptor supplies it as
 which the recorder appends to every `verify` and `run` invocation. So the manifest's
 `binary.sha256` is the hash of the binary that was measured.
 
+## The weekly hosted run (#28)
+
+Once a week, `.github/workflows/benchmark-weekly-linux-cpu.yml` records the einsum suites on a
+GitHub-hosted runner, inside the published CPU benchmark image
+(`shinaoka/tenferro-bench-cpu`, pinned by digest). Its purpose is a cheap signal that the pinned
+`cpueinsum-rs` revision still builds, verifies and measures on the instance corpus between the
+manual recordings: `einsum-opt_size` and `einsum-opt_flops` on all three provider arms, under the
+`gha-linux-cpu` profile.
+
+**Quality level.** The profile is `role: development` (`benchmarks/profiles.yaml`). A hosted
+runner is shared and noisy, and its VM exposes no `cpufreq`, so the power state of a row is
+unknown: the workflow records enabled boost as an explicit deviation (`FBENCH_ALLOW_BOOST=1`).
+The dedicated-host pages stay canonical; `gha-linux-cpu` rows are a coarse trend and are **never**
+put in the same table or comparison as `zen5-cpu` or another dedicated-host profile.
+
+**Schedule and runtime.** `37 18 * * 0` (Monday 03:37 JST), off-peak and not on the hour. The job
+allows 350 minutes: the ~11 GB image pull alone is a few minutes, and the two suites × three arms
+are recorded one cell at a time. Its own duration is on the run page; compare it with the timeout,
+not with a number quoted here.
+
+**Reading a run.**
+
+* the job summary carries the image the run was taken in (the digest, which `run.yaml` has no
+  field for);
+* the `linux-cpu-benchmark-results-<run id>-attempt<n>` artifact (90 days) holds the raw run
+  directories under `data/v2-results/` plus `_benchmark_artifact/image.txt` — `run.yaml` there has
+  the host, thread environment, guard logs and raw samples for every cell;
+* a failed collection uploads `linux-cpu-benchmark-diagnostics-<run id>-attempt<n>`
+  (`data/v2-results/`, `result-v2/`, `target/`) and turns the run red, rather than publishing a
+  thinner page.
+
+**These runs publish nothing.** The recorder arms run with `--no-publish`, so nothing reaches
+`main` and Pages from the weekly job; the raw bundle stays in the artifact and the numbers are
+read from it. The `gha-linux-cpu` row of each `result-v2/<suite>/INDEX.md` therefore reads
+`missing` until a run is ingested by hand.
+
+**Dispatching it by hand**, on `main`, optionally at a chosen `cpueinsum-rs` commit (default: the
+pin in `pins/cpueinsum-rs.rev`):
+
+```bash
+gh workflow run benchmark-weekly-linux-cpu.yml --ref main
+gh workflow run benchmark-weekly-linux-cpu.yml --ref main -f cpueinsum_ref=<sha>
+```
+
+The run appears under
+[Actions](https://github.com/tensor4all/cpueinsum-benchmark/actions/workflows/benchmark-weekly-linux-cpu.yml).
+
 ## Grouped-GEMM route campaign (#18)
 
 A second campaign, with its own descriptor, measures the routes of cpueinsum's `GroupedPlan` on
