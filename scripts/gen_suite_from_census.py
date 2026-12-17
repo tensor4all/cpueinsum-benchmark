@@ -88,7 +88,7 @@ BATCH = "1"
 THREADS = [1, 4]
 CPU_SETS = ["4", "4-7"]
 STALE_AFTER = 20
-OPTIONAL_PROFILES = ["zen5-cpu", "zen2-cpu"]
+OPTIONAL_PROFILES = ["zen5-cpu", "zen2-cpu", "gha-linux-cpu"]
 
 STRATEGY_DESCRIPTIONS = {
     "opt_size": (
