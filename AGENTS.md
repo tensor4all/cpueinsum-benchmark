@@ -93,10 +93,32 @@ from the measured process's environment first.
 checks a request against, so an inherited value would turn a declared budget into a refusal.
 
 Correctness precedes timing. `cpueinsum-bench verify` (or the Julia harness's `verify`) must
-report a clean grid for every population and thread budget before any timing pass; the recorder
-looks for `all comparisons within tolerance` and publishes nothing otherwise. A cell that did not
-execute is a `skipped` row *and* a non-zero exit: the Julia harness exits 3 when no cell ran and 3
-when a `verify` cell was skipped, so "the CSV exists" is never read as "the grid ran".
+report a clean grid for every population and thread budget before any timing pass, and the recorder
+publishes nothing otherwise. It accepts one of two forms, and which one an arm may use is a matter
+of what it has to compare against:
+
+* `all comparisons within tolerance`, printed by an arm that ran a reference comparison. Every
+  suite that declares `--reference-csv` (the `cpueinsum` arm) must print it; an arm that declares
+  a reference check cannot pass without it.
+* the arm's own verify census covering exactly the declared grid: every cell of
+  `families × n × batch × dtype × rows` present once and `status=ok`. That is what the isolated
+  Julia arms have, because they declare no reference CSV and so have no verdict to print
+  (`campaign-toolkit#163`). A cell the census is missing, one it adds, a duplicated cell and a
+  `skipped`/`failed` row are each still refused.
+
+The Julia arms cannot declare a reference CSV today, and that is not an oversight:
+`data/reference/omeinsum-<strategy>.csv` is the legacy column set
+(`sum_re`, `sum_im`, `weighted_re`, `weighted_im`) with the key
+`regime|family|dtype|m|n|k|batch`, while the Julia census is the canonical
+`sum`/`sum_sq`/`max_abs`/`weighted` with the toolkit's `regime,family,dtype,order,m,n,k,batch,threads`
+key, so `campaign_toolkit.diagnostics.compare_csvs` refuses the file rather than comparing it; and
+that file is the OMEinsum arm's own output, so it could not be a cross-implementation reference for
+it anyway. A real reference for these arms is a canonical `verify-*.csv` committed beside the suite,
+which is the same declaration work as `verify.arms`.
+
+A cell that did not execute is a `skipped` row *and* a non-zero exit: the Julia harness exits 3 when
+no cell ran and 3 when a `verify` cell was skipped, so "the CSV exists" is never read as "the grid
+ran".
 
 Two verify schemas exist and no single arm fills both, so what a suite may declare depends on the
 arm:
