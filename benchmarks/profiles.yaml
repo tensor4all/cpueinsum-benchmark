@@ -11,9 +11,10 @@
 schema_version: 1
 profiles:
   - zen5-cpu
-  # The measurement host (tensor4all-meta#76 D5), resolved against
-  # `campaign_toolkit/profiles/zen2-cpu.yaml`. Every suite lists it as optional: it is
-  # measured when the stack's versions move, not on the weekly schedule.
+  # The campaign's `role: measurement` host, `zen2-cpu` (tensor4all-meta#76 D5), resolved
+  # against `campaign_toolkit/profiles/zen2-cpu.yaml`. `zen5-cpu` above is `role: development`;
+  # both are optional in every suite and measured when the stack's versions move, not on
+  # the weekly schedule.
   - zen2-cpu
   # The aarch64 host of the route-fit campaign (#18), resolved against
   # `campaign_toolkit/profiles/apple-m4max.yaml`. It is unpinned (`pinned: false`): macOS
