@@ -231,6 +231,12 @@ function collapse_repeated_and_reduce(A::AbstractArray{Float64}, labels::Vector{
     (cur, cur_labels)
 end
 
+# Permute an operand's free axes into the output order `nonbatch_y`.
+function permute_free(X::AbstractArray, free::Vector{Char}, nonbatch_y::Vector{Char})
+    perm = Tuple(findfirst(==(c), free) for c in nonbatch_y)
+    perm == ntuple(identity, length(perm)) ? X : permutedims(X, perm)
+end
+
 function contract_pair_tensorops(A_in::AbstractArray{Float64}, ix_i::Vector{Char},
                                  B_in::AbstractArray{Float64}, ix_j::Vector{Char},
                                  iy::Vector{Char})
@@ -248,6 +254,16 @@ function contract_pair_tensorops(A_in::AbstractArray{Float64}, ix_i::Vector{Char
     contract_labels = [c for c in la if (c in sb) && !(c in set_y)]
     free_a = [c for c in la if !(c in sb) && (c in set_y)]
     free_b = [c for c in lb if !(c in sa) && (c in set_y)]
+
+    # A scalar operand (every label collapsed away) has no dimension for the backend to
+    # dispatch on, so scale the other operand directly instead of contracting it. `.*`
+    # unwraps a 0-dimensional result into a bare number, so that case keeps the array shape.
+    if isempty(la) || isempty(lb)
+        X, free = isempty(la) ? (B, lb) : (A, la)
+        scalar = isempty(la) ? A[] : B[]
+        isempty(iy) && return fill(X[] * scalar)
+        return permute_free(X, free, iy) .* scalar
+    end
 
     # Pure elementwise product (no contracted or single-sided free labels).
     if !isempty(batch_labels) && isempty(contract_labels) && isempty(free_a) && isempty(free_b)
@@ -302,12 +318,27 @@ function contract_pair_tensorops(A_in::AbstractArray{Float64}, ix_i::Vector{Char
     colons_b = ntuple(_ -> Colon(), n_c + n_fb)
     colons_c = ntuple(_ -> Colon(), length(nonbatch_y))
 
+    # The backend has no method for a 0-dimensional operand or a 0-dimensional `C`, and both
+    # occur in the corpus: an operand, or the output, that carries only batch labels.
+    C_scalar = isempty(nonbatch_y) ? Array{Float64}(undef) : nothing
     for I in CartesianIndices(batch_dims)
         bi = Tuple(I)
-        As = @view Ap[colons_a..., bi...]
-        Bs = @view Bp[colons_b..., bi...]
-        Cs = @view C_buf[colons_c..., bi...]
-        Base.invokelatest(TensorOperations.tensorcontract!, Cs, As, pA_slice, false, Bs, pB_slice, false, pAB_slice, true, false)
+        if n_fa + n_c == 0
+            # A's slice is the scalar `Ap[bi...]`; scaling B's slice is the same contraction.
+            Cs = @view C_buf[colons_c..., bi...]
+            Cs .= permute_free(@view(Bp[colons_b..., bi...]), free_b, nonbatch_y) .* Ap[bi...]
+        elseif n_c + n_fb == 0
+            Cs = @view C_buf[colons_c..., bi...]
+            Cs .= permute_free(@view(Ap[colons_a..., bi...]), free_a, nonbatch_y) .* Bp[bi...]
+        else
+            As = @view Ap[colons_a..., bi...]
+            Bs = @view Bp[colons_b..., bi...]
+            Cs = isempty(nonbatch_y) ? C_scalar : @view C_buf[colons_c..., bi...]
+            Base.invokelatest(TensorOperations.tensorcontract!, Cs, As, pA_slice, false, Bs, pB_slice, false, pAB_slice, true, false)
+            if C_scalar !== nothing
+                C_buf[bi...] = C_scalar[]
+            end
+        end
     end
 
     py = Tuple(findfirst(==(c), out_order) for c in iy)

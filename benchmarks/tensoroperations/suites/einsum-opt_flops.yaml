@@ -36,7 +36,9 @@ workloads:
   description: |-
     One whole einsum per instance from `tenferro-einsum-benchmark`, filled deterministically
     with `unit(i)` in row-major order and executed pairwise in `paths.opt_flops` order through
-    `TensorOperations.tensorcontract!` (with batch-slice dispatch for batched/elementwise steps).
+    `TensorOperations.tensorcontract!` (with batch-slice dispatch for batched/elementwise steps;
+    a slice that carries only batch axes, or an operand with no label left, is a scale the arm
+    computes itself, because the backend has no method for a 0-dimensional one).
   source: |-
     The corpus is `tenferro-einsum-benchmark` `data/instances/*.json` at
     `pins/tenferro-einsum-benchmark.rev`; the isolated Julia project is pinned in
