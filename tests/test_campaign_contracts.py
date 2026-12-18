@@ -574,6 +574,17 @@ class TestJuliaArmsIsolation(unittest.TestCase):
         self.assertNotIn('@warn "Julia runs', src)
         self.assertNotIn('@warn "BLAS runs', src)
 
+    def test_julia_runner_quotes_samples_ms_in_timing_csv(self):
+        """`samples_ms` is a bracketed comma list; unquoted it shifts the trailing columns.
+
+        The toolkit reads the timing CSV with `csv.DictReader`, so an unquoted `[a,b,c]` put the
+        sample numbers into `rayon_threads`/`vendor_threads` and the run failed validation with
+        "observed thread budgets differ from requested 1".
+        """
+        src = (ROOT / "scripts/julia/einsum_runner.jl").read_text()
+        self.assertIn(r',\"[%s]\",%d,%d,%d,%d,%d\n"', src)
+        self.assertNotIn('%.9f,[%s],%d,%d', src)
+
     def test_julia_runner_refuses_a_family_it_cannot_execute(self):
         """The runner's enumeration is the declaration's product, and a mismatch is an error.
 
