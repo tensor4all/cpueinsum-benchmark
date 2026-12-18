@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import stat
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -22,7 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "julia"))
 import gen_suite_from_census  # noqa: E402
 import grouped_corpus  # noqa: E402
 import verify_columns  # noqa: E402
-from campaign_toolkit import declarations, diagnostics  # noqa: E402
+from campaign_toolkit import declarations, diagnostics, timing_evidence  # noqa: E402
 
 ALL_DESCRIPTORS = [
     "benchmarks/campaign.yaml",
@@ -78,6 +79,77 @@ def _write_tiny_einsum_corpus(directory: pathlib.Path) -> None:
     ]
     for inst in instances:
         (directory / f"{inst['name']}.json").write_text(json.dumps(inst) + "\n")
+
+
+JULIA_TIMING_HEADER = (
+    "regime,family,dtype,order,m,n,k,batch,row,threads,status,note,"
+    "total_ms,per_item_us,samples_ms,rayon_threads,vendor_threads,case_m,case_n,case_k"
+)
+
+
+def _julia_timing_row(samples, *, rayon_threads=None, vendor_threads=None):
+    """One timing-CSV row exactly as `scripts/julia/einsum_runner.jl` prints an `ok` row.
+
+    `samples_ms` is a bracketed comma list, so the field has to be quoted; unquoted, its numbers
+    shift into `rayon_threads`/`vendor_threads` and the toolkit reads them as the observed thread
+    budget.
+    """
+    total = statistics.median(samples)
+    return [
+        "omeinsum", "tiny_dot_4", "float64", "", "1", "1", "", "1",
+        "opt_size", "1", "ok", "",
+        f"{total:.9f}", f"{total * 1000.0:.9f}",
+        "[" + ",".join(f"{value:.12f}" for value in samples) + "]",
+        str(1 if rayon_threads is None else rayon_threads),
+        str(1 if vendor_threads is None else vendor_threads),
+        "2", "2", "1",
+    ]
+
+
+def _minimal_timing_manifest() -> dict:
+    """The smallest manifest the timing-evidence validator accepts: one cell, one engine."""
+    return {
+        "timing_policy": {"repetitions": 3, "statistic": "median", "row_rotation_step": 1},
+        "library": {"commit": "a" * 40, "dirty": False},
+        "upstream": {"commit": "b" * 40, "dirty": False},
+        "harness": {"commit": "c" * 40, "dirty": False},
+        "toolkit": {"commit": "d" * 40, "dirty": False},
+        "binary": {"path": "cpueinsum-bench", "sha256": "e" * 64},
+        "run_spec": {
+            "aa": 2,
+            "dtypes": ["float64"],
+            "engines": ["opt_size"],
+            "populations": [
+                {"regime": "omeinsum", "families": ["tiny_dot_4"], "n": [1], "batch": [1]}
+            ],
+        },
+        "threads": {"counts": [1]},
+        "verification_files": ["verify-cpueinsum-1t.csv"],
+        "result_files": ["run0-cpueinsum-1t.csv", "run1-cpueinsum-1t.csv"],
+    }
+
+
+def _write_julia_timing_evidence(directory: pathlib.Path, *, rayon_threads=1, vendor_threads=1):
+    """A one-cell timing-v2 run dir written the way the Julia runner writes its CSVs."""
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / "verify-cpueinsum-1t.csv").open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([
+            "regime", "family", "dtype", "order", "m", "n", "k", "batch",
+            "row", "threads", "status", "note",
+        ])
+        writer.writerow([
+            "omeinsum", "tiny_dot_4", "float64", "", "1", "1", "", "1",
+            "opt_size", "1", "ok", "",
+        ])
+    row = _julia_timing_row(
+        (1.0, 2.0, 3.0), rayon_threads=rayon_threads, vendor_threads=vendor_threads
+    )
+    for name in ("run0-cpueinsum-1t.csv", "run1-cpueinsum-1t.csv"):
+        with (directory / name).open("w", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(JULIA_TIMING_HEADER.split(","))
+            writer.writerow(row)
 
 
 def _write_tiny_grouped_capture(path: pathlib.Path) -> None:
@@ -584,6 +656,34 @@ class TestJuliaArmsIsolation(unittest.TestCase):
         src = (ROOT / "scripts/julia/einsum_runner.jl").read_text()
         self.assertIn(r',\"[%s]\",%d,%d,%d,%d,%d\n"', src)
         self.assertNotIn('%.9f,[%s],%d,%d', src)
+
+    def test_timing_validator_accepts_the_julia_timing_csv(self):
+        """A timing CSV built the way the runner writes it passes the toolkit's validator.
+
+        The source-text guard above only pins the format string; this feeds the validator the CSV
+        that string produces, quoted `samples_ms` and all, so a quoting regression fails here as
+        an unreadable row rather than as a format string that still looks right.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = pathlib.Path(tmp) / "run"
+            _write_julia_timing_evidence(run_dir)
+            timing_evidence.validate(_minimal_timing_manifest(), run_dir)
+
+    def test_timing_validator_rejects_an_unhonoured_thread_budget(self):
+        """A well-formed row whose pools did not run the requested budget is a refusal.
+
+        This is what the unquoted `samples_ms` looked like to the toolkit after the column shift:
+        the row parsed, but `rayon_threads`/`vendor_threads` held sample numbers and no longer
+        matched `threads`. Whichever pool reports the wrong budget has to fail validation.
+        """
+        for field in ("rayon_threads", "vendor_threads"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                run_dir = pathlib.Path(tmp) / "run"
+                _write_julia_timing_evidence(run_dir, **{field: 2})
+                with self.assertRaisesRegex(
+                    ValueError, "observed thread budgets differ from requested 1"
+                ):
+                    timing_evidence.validate(_minimal_timing_manifest(), run_dir)
 
     def test_julia_runner_refuses_a_family_it_cannot_execute(self):
         """The runner's enumeration is the declaration's product, and a mismatch is an error.
