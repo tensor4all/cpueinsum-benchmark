@@ -125,10 +125,14 @@ def placement(profile, widths):
     missing = [t for t in widths if t not in rows]
     if missing:
         sys.exit(f"ERROR: profile {name} has no thread row for widths {missing}")
-    note = (f"The host is `{name}`, pinned by its thread rows. Its NUMA conditions (row "
-            "placement, memory policy, automatic NUMA balancing) are the profile's `numa` "
-            "block, and each run records the node layout and balancing it found in "
-            "`host.numa`.")
+    if profile.get("numa"):
+        note = (f"The host is `{name}`, pinned by its thread rows. Its NUMA conditions (row "
+                "placement, memory policy, automatic NUMA balancing) are the profile's `numa` "
+                "block, and each run records the node layout and balancing it found in "
+                "`host.numa`.")
+    else:
+        note = (f"The host is `{name}`, pinned by its thread rows. The profile declares the "
+                "placement (`placement`) and its L3 domains (`l3`).")
     power = profile.get("power") or {}
     if power.get("cpufreq_boost") != "0" and power.get("intel_no_turbo") != "1":
         # The profile does not ask for boost off, so the host cannot switch it: the recorder
