@@ -31,6 +31,7 @@ ALL_DESCRIPTORS = [
     "benchmarks/tensoroperations/campaign.yaml",
     "benchmarks/grouped-m4max/campaign.yaml",
     "benchmarks/grouped-xeon9242/campaign.yaml",
+    "benchmarks/grouped-evo2/campaign.yaml",
 ]
 
 REQUIRED_TIMED_COLUMNS = [
@@ -279,7 +280,7 @@ class TestDeclarationsAndSplit(unittest.TestCase):
                                 f"{suite_path}: {csvs[0].relative_to(ROOT)} has no {column!r} "
                                 f"column, so the cross-arm join cannot key on it",
                             )
-            self.assertEqual(suite_count, 16)
+            self.assertEqual(suite_count, 20)
         finally:
             if old_env is None:
                 os.environ.pop("CAMPAIGN_DESCRIPTOR", None)

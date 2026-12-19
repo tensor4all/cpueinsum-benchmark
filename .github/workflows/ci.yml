@@ -24,6 +24,7 @@ jobs:
           CAMPAIGN_DESCRIPTOR=benchmarks/tensoroperations/campaign.yaml python3 -m campaign_toolkit.declarations
           CAMPAIGN_DESCRIPTOR=benchmarks/grouped-m4max/campaign.yaml python3 -m campaign_toolkit.declarations
           CAMPAIGN_DESCRIPTOR=benchmarks/grouped-xeon9242/campaign.yaml python3 -m campaign_toolkit.declarations
+          CAMPAIGN_DESCRIPTOR=benchmarks/grouped-evo2/campaign.yaml python3 -m campaign_toolkit.declarations
       - name: Campaign contract tests
         run: python3 -m unittest discover -s tests -v
       - name: Every suite declares exactly the grid its pinned corpus enumerates
@@ -39,7 +40,8 @@ jobs:
                             benchmarks/omeinsum/campaign.yaml \
                             benchmarks/tensoroperations/campaign.yaml \
                             benchmarks/grouped-m4max/campaign.yaml \
-                            benchmarks/grouped-xeon9242/campaign.yaml; do
+                            benchmarks/grouped-xeon9242/campaign.yaml \
+                            benchmarks/grouped-evo2/campaign.yaml; do
             CAMPAIGN_DESCRIPTOR="$descriptor" python3 scripts/check_suite_corpus.py
           done
       - name: Every recorded run manifest validates
