@@ -26,6 +26,36 @@ profiles:
   # `campaign_toolkit/profiles/xeon9242-cpu.yaml`: an exclusive lg compute node, 4 NUMA nodes of
   # 24 cores. Its `numa` block states the NUMA conditions its pages must carry.
   - xeon9242-cpu
+  # The measurement host from the evo -> evo2 switch (colmat-benchmark#129), with SMT disabled
+  # in BIOS: 16 physical / 16 logical CPUs, 1 NUMA node, two 32 MiB L3 domains (0-7 and 8-15),
+  # boost off on the OS side (`cpufreq/boost` = 0) at a 3.0 GHz cap with governor performance.
+  # Declared inline here (like the colmat campaign that first measured it) because the pinned
+  # campaign-toolkit predates the `evo2-zen5-16c-smt-off` profile name; the toolkit's shipped
+  # `evo2-zen5-16c` profile is the SMT-on, boost-on machine and is not this host state.
+  - name: evo2-zen5-16c-smt-off
+    role: measurement
+    placement: declared
+    description: >-
+      AMD Ryzen AI MAX+ 395 (Strix Halo) with SMT disabled in BIOS: 16 physical / 16 logical
+      cores (online 0-15, smt/active 0, every CPU's thread_siblings_list is itself), 1 NUMA
+      node (node0, CPUs 0-15). L3 is 64 MiB in two 32 MiB instances (0-7 and 8-15). BIOS CPB
+      is ON with boost disabled on the OS side (per-CPU cpufreq/boost = 0, 3.0 GHz cap with
+      scaling_max_freq = cpuinfo_max_freq = 3000000), amd_pstate active, governor performance,
+      EPP performance. Rows recorded under this profile are not directly comparable with
+      `evo2-zen5-16c` rows (SMT on, boost on).
+    cpu: AMD Ryzen AI MAX+ 395
+    logical_cpus: 16
+    l3: "0-7: 32 MiB shared; 8-15: 32 MiB shared"
+    smt: {threads_per_core: 1, sibling_offset: 16}
+    power:
+      cpufreq_boost: "0"
+      governor: performance
+    min_freq_khz: 2850000
+    thread_rows:
+      - {threads: 1, measured: "0", observer: "8-15"}
+      - {threads: 4, measured: "0-3", observer: "8-15"}
+      - {threads: 8, measured: "0-7", observer: "8-15"}
+      - {threads: 16, measured: "0-15", observer: ""}
   # The hosted runner of the weekly CI recording (#28), declared inline: only this campaign
   # measures it. Its rows are reference-quality indicators only and are never put beside the
   # dedicated-host rows above. The VM exposes no `cpufreq`, so no governor or boost state can be
