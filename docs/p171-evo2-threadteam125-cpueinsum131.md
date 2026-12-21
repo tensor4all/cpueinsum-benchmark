@@ -55,7 +55,7 @@ Protocol: single compiled release binary (`threadteam-125-bench`, identical SHA-
 | 1 | `team_handoff` | `EVO-X2` | 16 | `0` | 2984.6->2983.1 | 2981.0->2982.6 | 298.00 | 169.65 | -128.35 | -43.07% | 1.757x | 0.11% | faster beyond A/A noise |
 | 2 | `inline_loop` | `EVO-X2` | 16 | `0-1` | 2982.9->2490.1 | 2983.7->2491.9 | 268.18 | 129.66 | -138.52 | -51.65% | 2.068x | 0.68% | faster beyond A/A noise |
 | 2 | `multi_phase_fork` | `EVO-X2` | 16 | `0-1` | 2490.1->2979.4 | 2491.9->2980.4 | 5203.60 | 5354.22 | +150.62 | +2.89% | 0.972x | 1.53% | slower beyond A/A noise |
-| 2 | `team_handoff` | `EVO-X2` | 16 | `0-1` | 2979.4->2979.7 | 2980.4->2981.0 | 4572.89 | 4501.17 | -71.71 | -1.57% | 1.016x | 0.97% | within A/A noise |
+| 2 | `team_handoff` | `EVO-X2` | 16 | `0-1` | 2979.4->2979.7 | 2980.4->2981.0 | 4572.89 | 4501.17 | -71.71 | -1.57% | 1.016x | 0.97% | exceeds A/A env (1.6x), below 2% materiality floor |
 | 8 | `inline_loop` | `EVO-X2` | 16 | `0-7` | 2968.0->2123.4 | 2946.5->2123.2 | 268.75 | 129.01 | -139.73 | -52.00% | 2.083x | 6.39% | faster beyond A/A noise |
 | 8 | `multi_phase_fork` | `EVO-X2` | 16 | `0-7` | 2123.4->2967.5 | 2123.2->2967.9 | 6713.64 | 6578.24 | -135.40 | -2.02% | 1.021x | 1.50% | faster beyond A/A noise |
 | 8 | `team_handoff` | `EVO-X2` | 16 | `0-7` | 2967.5->2968.4 | 2967.9->2969.5 | 7163.94 | 6981.73 | -182.20 | -2.54% | 1.026x | 3.55% | within A/A noise |
@@ -63,7 +63,7 @@ Protocol: single compiled release binary (`threadteam-125-bench`, identical SHA-
 ### 1.3 Summary for `threadteam-rs#125`
 
 - **Inline / single-slot paths (`inline_loop` at 1/2/8 slots; `multi_phase_fork` and `team_handoff` at 1 slot):** `Team::exec_mut` reduces wall time by **~128–140 ns per call** (**1.24x–2.08x speedup**, `-19.4%` to `-52.0%`), far beyond the pre-recorded A/A noise envelopes (`0.11%–6.39%`).
-- **Parallel multi-participant paths (`multi_phase_fork` and `team_handoff` at 2 and 8 slots):** `team_handoff` is within A/A noise (`-1.57%` at 2 slots, `-2.54%` at 8 slots). `multi_phase_fork` at 8 slots is `-2.02%` (`6713.6 -> 6578.2 ns`); at 2 slots the single `meas` pass read `+2.89%` (`5203.6 -> 5354.2 ns`), whereas the 3-pass medians across `{aa0, aa1, meas}` are `5203.6 ns` (shared) vs `5228.7 ns` (exclusive, `+0.48%`, inside the `1.53%` A/A noise envelope).
+- **Parallel multi-participant paths (`multi_phase_fork` and `team_handoff` at 2 and 8 slots):** `team_handoff` at 8 slots (`-2.54%`) is within its `3.55%` A/A noise envelope. At 2 slots (`-1.57%`) the change exceeds the recorded `0.97%` A/A envelope by ~1.6x but is below the `2%` materiality floor applied on top of the envelope in `scripts/analyze_p171.py`, so it is classified as within noise rather than slower beyond A/A noise. `multi_phase_fork` at 8 slots is `-2.02%` (`6713.6 -> 6578.2 ns`); at 2 slots the single `meas` pass read `+2.89%` (`5203.6 -> 5354.2 ns`), whereas the 3-pass medians across `{aa0, aa1, meas}` are `5203.6 ns` (shared) vs `5228.7 ns` (exclusive, `+0.48%`, inside the `1.53%` A/A noise envelope).
 - **Note on in-cell MHz readings for 2- and 8-slot `inline_loop`:** the harness averages `scaling_cur_freq` over CPUs `0..(slots-1)`. Because `inline_loop` executes on CPU 0 only while CPUs `1..(slots-1)` remain idle under `amd_pstate`, idle cores drop toward ~2000 MHz while CPU 0 runs at ~2980 MHz (boost off, 3000 MHz cap); when all `slots` cores run (`multi_phase_fork`, `team_handoff`), the per-slot mean returns to ~2966–2981 MHz.
 
 ## 2. `tensor4all/cpueinsum-rs#131` — `FITTED_ROWS` and `>10%` Regret Tables

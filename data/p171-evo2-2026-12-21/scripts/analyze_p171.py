@@ -86,6 +86,10 @@ def analyze_threadteam(shared_csv: pathlib.Path, excl_csv: pathlib.Path, shared_
             delta_ns = re_["median_ns"] - rs["median_ns"]
             rel_change_pct = (delta_ns / rs["median_ns"]) * 100.0
             speedup = rs["median_ns"] / re_["median_ns"]
+            # Materiality floor: a change must exceed both the recorded same-binary
+            # A/A envelope and 2% to count as beyond noise. The floor prevents tiny
+            # A/A envelopes from turning sub-2% deltas into overconfident verdicts.
+            # Note the reported "A/A env (%)" column is still noise_env_pct alone.
             beyond_noise = abs(rel_change_pct) > max(noise_env_pct, 2.0)
             direction = "faster" if delta_ns < 0 else "slower"
             verdict = f"{direction} beyond A/A noise" if beyond_noise else "within A/A noise"
