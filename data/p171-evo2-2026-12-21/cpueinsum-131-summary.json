@@ -1,0 +1,1225 @@
+{
+  "meta": {
+    "issue": "tensor4all/cpueinsum-rs#131",
+    "slurm_job_id": "860",
+    "cpueinsum_commit": "903eb400a1d8d9cbc34d7aaca6c2a6807d0efb60",
+    "symtn_gemm_trace_commit": "f8206b55018b74c9aaf52d7aa6cbec46db65920c",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "binary_sha256": "ff4f78046b4687847375c53774e8b37153a535464762b57b3bcb07937ad60c2d",
+    "export_sha256": "c3932f3baac131f1f8693a86b3f10f622d32db494bd9be4570b45195663cee6c",
+    "host_class": "evo2-zen5-16c-smt-off",
+    "widths": [
+      1,
+      4,
+      8,
+      16
+    ],
+    "dtypes": [
+      "float64",
+      "complex128"
+    ],
+    "rows": [
+      "per_job",
+      "fused",
+      "strided_runs",
+      "auto"
+    ],
+    "aa_passes": 2,
+    "reps": 5,
+    "prime_ms": 250,
+    "guard_pre": {
+      "phase": "pre",
+      "timestamp_utc": "2026-12-21T02:57:21.212727+00:00",
+      "host": "EVO-X2",
+      "nproc": 16,
+      "governor": "performance",
+      "boost": "0",
+      "freq": {
+        "n_cur": 16,
+        "min_mhz": 2930.54,
+        "mean_mhz": 2963.73,
+        "max_mhz": 2980.32,
+        "cpuinfo_max_mhz": 3000.0
+      },
+      "busy": {
+        "total_busy_pct": 0.0,
+        "max_cpu_busy_pct": 0.0,
+        "loadavg": "1.21 1.54 1.66 1/457 2732377"
+      },
+      "passed": true,
+      "fail_reason": null
+    },
+    "guard_post": {
+      "phase": "post",
+      "timestamp_utc": "2026-12-21T03:19:21.557129+00:00",
+      "host": "EVO-X2",
+      "nproc": 16,
+      "governor": "performance",
+      "boost": "0",
+      "freq": {
+        "n_cur": 16,
+        "min_mhz": 2928.06,
+        "mean_mhz": 2962.96,
+        "max_mhz": 2986.7,
+        "cpuinfo_max_mhz": 3000.0
+      },
+      "busy": {
+        "total_busy_pct": 0.0,
+        "max_cpu_busy_pct": 0.0,
+        "loadavg": "4.51 3.95 3.05 1/455 2733933"
+      },
+      "passed": true,
+      "fail_reason": null
+    }
+  },
+  "aa_gate": {
+    "all_cells": {
+      "count": 2487,
+      "p50": 1.0123,
+      "p95": 1.0846,
+      "max": 2.9352,
+      "pass_le_1_10": true
+    },
+    "cells_ge_20us": {
+      "count": 664,
+      "p50": 1.0071,
+      "p95": 1.0834,
+      "max": 1.1872,
+      "pass_le_1_10": true
+    },
+    "by_width_ge_20us": {
+      "1": {
+        "count": 203,
+        "p50": 1.0068,
+        "p95": 1.0525,
+        "max": 1.1872,
+        "pass_le_1_10": true
+      },
+      "4": {
+        "count": 156,
+        "p50": 1.0045,
+        "p95": 1.067,
+        "max": 1.1406,
+        "pass_le_1_10": true
+      },
+      "8": {
+        "count": 146,
+        "p50": 1.0075,
+        "p95": 1.0564,
+        "max": 1.0978,
+        "pass_le_1_10": true
+      },
+      "16": {
+        "count": 159,
+        "p50": 1.0134,
+        "p95": 1.0942,
+        "max": 1.1859,
+        "pass_le_1_10": true
+      }
+    },
+    "by_width_all": {
+      "1": {
+        "count": 591,
+        "p50": 1.0113,
+        "p95": 1.0523,
+        "max": 1.1872,
+        "pass_le_1_10": true
+      },
+      "4": {
+        "count": 591,
+        "p50": 1.0108,
+        "p95": 1.0764,
+        "max": 1.3559,
+        "pass_le_1_10": true
+      },
+      "8": {
+        "count": 591,
+        "p50": 1.0108,
+        "p95": 1.0574,
+        "max": 1.2046,
+        "pass_le_1_10": true
+      },
+      "16": {
+        "count": 714,
+        "p50": 1.0164,
+        "p95": 1.1381,
+        "max": 2.9352,
+        "pass_le_1_10": false
+      }
+    }
+  },
+  "fit": {
+    "provenance_lines": [
+      "provenance: host=evo2-zen5-16c-smt-off cpu_mhz=3000 nproc=16 corpus_digest=7a791baf44a119d2 campaign_commit=903eb400a1d8d9cbc34d7aaca6c2a6807d0efb60"
+    ],
+    "dtypes": {
+      "complex128": {
+        "host": "evo2-zen5-16c-smt-off",
+        "dtype": "complex128",
+        "calls": 311,
+        "regret_summary": "regret: p50=0.0000 p90=0.0568 p95=0.1680 max=5.0069 over_10pct=24",
+        "over_10pct": [
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r007",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 24670.4,
+            "best_route": "per_job",
+            "best_ns": 17170.6,
+            "regret_pct": 43.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r018",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 308101.6,
+            "best_route": "per_job",
+            "best_ns": 187741.7,
+            "regret_pct": 64.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r021",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 404745.7,
+            "best_route": "per_job",
+            "best_ns": 189551.6,
+            "regret_pct": 113.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r029",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 7870954.0,
+            "best_route": "fused",
+            "best_ns": 6858170.0,
+            "regret_pct": 14.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r030",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 1831967.0,
+            "best_route": "per_job",
+            "best_ns": 886169.8,
+            "regret_pct": 106.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r031",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 1833303.0,
+            "best_route": "per_job",
+            "best_ns": 893832.2,
+            "regret_pct": 105.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r032",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 9043102.0,
+            "best_route": "fused",
+            "best_ns": 7390319.5,
+            "regret_pct": 22.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r153",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 66798.6,
+            "best_route": "per_job",
+            "best_ns": 28519.6,
+            "regret_pct": 134.2,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r176",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 31179.0,
+            "best_route": "per_job",
+            "best_ns": 9479.4,
+            "regret_pct": 228.9,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r189",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 31049.4,
+            "best_route": "per_job",
+            "best_ns": 9534.4,
+            "regret_pct": 225.7,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r190",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 66041.7,
+            "best_route": "per_job",
+            "best_ns": 40716.0,
+            "regret_pct": 62.2,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r217",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 29763.9,
+            "best_route": "per_job",
+            "best_ns": 4955.0,
+            "regret_pct": 500.7,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r218",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 565535.0,
+            "best_route": "per_job",
+            "best_ns": 484206.7,
+            "regret_pct": 16.8,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r224",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 733087.2,
+            "best_route": "per_job",
+            "best_ns": 631180.5,
+            "regret_pct": 16.1,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r019",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 161225.3,
+            "best_route": "fused",
+            "best_ns": 105915.0,
+            "regret_pct": 52.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r020",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 157956.1,
+            "best_route": "fused",
+            "best_ns": 105836.9,
+            "regret_pct": 49.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r161",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 791.3,
+            "best_route": "strided_runs",
+            "best_ns": 714.7,
+            "regret_pct": 10.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r161",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 788.8,
+            "best_route": "strided_runs",
+            "best_ns": 705.4,
+            "regret_pct": 11.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r165",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 790.7,
+            "best_route": "strided_runs",
+            "best_ns": 718.1,
+            "regret_pct": 10.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r165",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 789.0,
+            "best_route": "strided_runs",
+            "best_ns": 706.3,
+            "regret_pct": 11.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r169",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 593265.0,
+            "best_route": "fused",
+            "best_ns": 317045.6,
+            "regret_pct": 87.1,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r170",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 792.7,
+            "best_route": "strided_runs",
+            "best_ns": 714.9,
+            "regret_pct": 10.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r170",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 789.8,
+            "best_route": "strided_runs",
+            "best_ns": 704.6,
+            "regret_pct": 12.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r174",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 592060.2,
+            "best_route": "fused",
+            "best_ns": 315345.9,
+            "regret_pct": 87.7,
+            "eligible": "fused"
+          }
+        ]
+      },
+      "float64": {
+        "host": "evo2-zen5-16c-smt-off",
+        "dtype": "float64",
+        "calls": 442,
+        "regret_summary": "regret: p50=0.0000 p90=0.6600 p95=2.2067 max=5.1507 over_10pct=81",
+        "over_10pct": [
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r003",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 9823.1,
+            "best_route": "per_job",
+            "best_ns": 8080.5,
+            "regret_pct": 21.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r006",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 6870.0,
+            "best_route": "per_job",
+            "best_ns": 5681.5,
+            "regret_pct": 20.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r012",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 87510.2,
+            "best_route": "per_job",
+            "best_ns": 21704.3,
+            "regret_pct": 303.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r013",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 40590.7,
+            "best_route": "per_job",
+            "best_ns": 22022.3,
+            "regret_pct": 84.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r014",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 199577.4,
+            "best_route": "per_job",
+            "best_ns": 35947.8,
+            "regret_pct": 455.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r015",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 23111.7,
+            "best_route": "per_job",
+            "best_ns": 14027.6,
+            "regret_pct": 64.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r016",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 22987.8,
+            "best_route": "per_job",
+            "best_ns": 14105.2,
+            "regret_pct": 63.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r017",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 216019.2,
+            "best_route": "per_job",
+            "best_ns": 38254.4,
+            "regret_pct": 464.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r022",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 99222.8,
+            "best_route": "per_job",
+            "best_ns": 50020.5,
+            "regret_pct": 98.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r023",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 3996359.0,
+            "best_route": "per_job",
+            "best_ns": 1033067.5,
+            "regret_pct": 286.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r024",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 1852306.5,
+            "best_route": "per_job",
+            "best_ns": 640167.5,
+            "regret_pct": 189.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r025",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 9586868.0,
+            "best_route": "per_job",
+            "best_ns": 2111853.5,
+            "regret_pct": 354.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r026",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 2240734.5,
+            "best_route": "fused",
+            "best_ns": 828423.8,
+            "regret_pct": 170.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r027",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 2233089.5,
+            "best_route": "fused",
+            "best_ns": 830231.2,
+            "regret_pct": 169.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r028",
+            "width": 16,
+            "auto_route": "strided_runs",
+            "auto_ns": 9649446.0,
+            "best_route": "fused",
+            "best_ns": 2847026.0,
+            "regret_pct": 238.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r107",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 10734.5,
+            "best_route": "per_job",
+            "best_ns": 4905.0,
+            "regret_pct": 118.8,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r112",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 21114.3,
+            "best_route": "per_job",
+            "best_ns": 7331.4,
+            "regret_pct": 188.0,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r149",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 21771.3,
+            "best_route": "per_job",
+            "best_ns": 6120.4,
+            "regret_pct": 255.7,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r199",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 26309.3,
+            "best_route": "per_job",
+            "best_ns": 4341.2,
+            "regret_pct": 506.0,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r200",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 26905.4,
+            "best_route": "per_job",
+            "best_ns": 4553.8,
+            "regret_pct": 490.8,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r201",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 166013.2,
+            "best_route": "per_job",
+            "best_ns": 28400.6,
+            "regret_pct": 484.5,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r202",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 140275.6,
+            "best_route": "per_job",
+            "best_ns": 29612.6,
+            "regret_pct": 373.7,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r207",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 293294.2,
+            "best_route": "per_job",
+            "best_ns": 78672.1,
+            "regret_pct": 272.8,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r213",
+            "width": 16,
+            "auto_route": "fused",
+            "auto_ns": 408445.7,
+            "best_route": "per_job",
+            "best_ns": 66406.4,
+            "regret_pct": 515.1,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r000",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 958.5,
+            "best_route": "strided_runs",
+            "best_ns": 866.3,
+            "regret_pct": 10.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r000",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 964.0,
+            "best_route": "strided_runs",
+            "best_ns": 872.6,
+            "regret_pct": 10.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r001",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 3066.0,
+            "best_route": "per_job",
+            "best_ns": 2614.5,
+            "regret_pct": 17.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r001",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 3377.4,
+            "best_route": "per_job",
+            "best_ns": 2819.3,
+            "regret_pct": 19.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r002",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 3945.9,
+            "best_route": "per_job",
+            "best_ns": 3215.7,
+            "regret_pct": 22.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r003",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 5560.6,
+            "best_route": "per_job",
+            "best_ns": 4275.1,
+            "regret_pct": 30.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r003",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 5805.2,
+            "best_route": "per_job",
+            "best_ns": 3896.8,
+            "regret_pct": 49.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r006",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 5953.7,
+            "best_route": "per_job",
+            "best_ns": 4111.3,
+            "regret_pct": 44.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r006",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 6014.4,
+            "best_route": "per_job",
+            "best_ns": 3687.3,
+            "regret_pct": 63.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r012",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 84508.8,
+            "best_route": "per_job",
+            "best_ns": 44893.5,
+            "regret_pct": 88.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r012",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 85321.3,
+            "best_route": "per_job",
+            "best_ns": 25026.5,
+            "regret_pct": 240.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r013",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 136175.4,
+            "best_route": "per_job",
+            "best_ns": 46497.3,
+            "regret_pct": 192.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r013",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 71582.2,
+            "best_route": "per_job",
+            "best_ns": 27198.7,
+            "regret_pct": 163.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r014",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 198023.4,
+            "best_route": "per_job",
+            "best_ns": 102015.5,
+            "regret_pct": 94.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r014",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 196853.2,
+            "best_route": "per_job",
+            "best_ns": 53954.2,
+            "regret_pct": 264.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r015",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 67299.7,
+            "best_route": "per_job",
+            "best_ns": 39241.9,
+            "regret_pct": 71.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r015",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 35353.1,
+            "best_route": "per_job",
+            "best_ns": 23007.3,
+            "regret_pct": 53.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r016",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 68038.0,
+            "best_route": "per_job",
+            "best_ns": 39256.3,
+            "regret_pct": 73.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r016",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 35467.6,
+            "best_route": "per_job",
+            "best_ns": 23112.6,
+            "regret_pct": 53.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r017",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 217931.8,
+            "best_route": "per_job",
+            "best_ns": 109390.8,
+            "regret_pct": 99.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r017",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 218718.6,
+            "best_route": "per_job",
+            "best_ns": 58290.2,
+            "regret_pct": 275.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r022",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 94114.5,
+            "best_route": "per_job",
+            "best_ns": 48380.5,
+            "regret_pct": 94.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r023",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 8172488.0,
+            "best_route": "per_job",
+            "best_ns": 2341757.0,
+            "regret_pct": 249.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r023",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 4206287.0,
+            "best_route": "per_job",
+            "best_ns": 1266976.5,
+            "regret_pct": 232.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r024",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 6892225.5,
+            "best_route": "per_job",
+            "best_ns": 2377676.0,
+            "regret_pct": 189.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r024",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 3671214.5,
+            "best_route": "per_job",
+            "best_ns": 1210619.0,
+            "regret_pct": 203.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r025",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 19725602.0,
+            "best_route": "per_job",
+            "best_ns": 5524259.5,
+            "regret_pct": 257.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r025",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 10229616.5,
+            "best_route": "per_job",
+            "best_ns": 2938685.0,
+            "regret_pct": 248.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r026",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 2139308.0,
+            "best_route": "per_job",
+            "best_ns": 1501796.5,
+            "regret_pct": 42.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r027",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 2141588.0,
+            "best_route": "per_job",
+            "best_ns": 1523235.0,
+            "regret_pct": 40.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r028",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 20115301.5,
+            "best_route": "per_job",
+            "best_ns": 5753146.5,
+            "regret_pct": 249.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r028",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 10627003.0,
+            "best_route": "per_job",
+            "best_ns": 3265499.0,
+            "regret_pct": 225.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r108",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 774.1,
+            "best_route": "strided_runs",
+            "best_ns": 687.4,
+            "regret_pct": 12.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r108",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 772.6,
+            "best_route": "strided_runs",
+            "best_ns": 699.1,
+            "regret_pct": 10.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r111",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 771.4,
+            "best_route": "strided_runs",
+            "best_ns": 687.0,
+            "regret_pct": 12.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r111",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 780.0,
+            "best_route": "strided_runs",
+            "best_ns": 695.1,
+            "regret_pct": 12.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r115",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 771.2,
+            "best_route": "strided_runs",
+            "best_ns": 686.2,
+            "regret_pct": 12.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r115",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 803.1,
+            "best_route": "strided_runs",
+            "best_ns": 692.4,
+            "regret_pct": 16.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r115",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 765.8,
+            "best_route": "strided_runs",
+            "best_ns": 689.7,
+            "regret_pct": 11.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r144",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 616.5,
+            "best_route": "strided_runs",
+            "best_ns": 528.9,
+            "regret_pct": 16.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r144",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 610.8,
+            "best_route": "strided_runs",
+            "best_ns": 525.4,
+            "regret_pct": 16.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r144",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 617.2,
+            "best_route": "strided_runs",
+            "best_ns": 531.0,
+            "regret_pct": 16.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r146",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 14745.1,
+            "best_route": "per_job",
+            "best_ns": 7868.7,
+            "regret_pct": 87.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r146",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 8869.8,
+            "best_route": "per_job",
+            "best_ns": 5310.7,
+            "regret_pct": 67.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r148",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 606.7,
+            "best_route": "strided_runs",
+            "best_ns": 529.3,
+            "regret_pct": 14.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r148",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 611.0,
+            "best_route": "strided_runs",
+            "best_ns": 529.5,
+            "regret_pct": 15.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r148",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 608.8,
+            "best_route": "strided_runs",
+            "best_ns": 526.5,
+            "regret_pct": 15.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r150",
+            "width": 4,
+            "auto_route": "strided_runs",
+            "auto_ns": 14687.0,
+            "best_route": "per_job",
+            "best_ns": 7988.9,
+            "regret_pct": 83.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r150",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 8826.1,
+            "best_route": "per_job",
+            "best_ns": 5317.0,
+            "regret_pct": 66.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r152",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 248914.0,
+            "best_route": "fused",
+            "best_ns": 182863.8,
+            "regret_pct": 36.1,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r152",
+            "width": 8,
+            "auto_route": "fused",
+            "auto_ns": 97185.9,
+            "best_route": "per_job",
+            "best_ns": 30307.6,
+            "regret_pct": 220.7,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r153",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 616.2,
+            "best_route": "strided_runs",
+            "best_ns": 533.4,
+            "regret_pct": 15.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r153",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 606.8,
+            "best_route": "strided_runs",
+            "best_ns": 526.4,
+            "regret_pct": 15.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r153",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 622.1,
+            "best_route": "strided_runs",
+            "best_ns": 536.3,
+            "regret_pct": 16.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r155",
+            "width": 8,
+            "auto_route": "strided_runs",
+            "auto_ns": 7470.0,
+            "best_route": "per_job",
+            "best_ns": 4808.0,
+            "regret_pct": 55.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r157",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 249907.5,
+            "best_route": "fused",
+            "best_ns": 183441.3,
+            "regret_pct": 36.2,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r157",
+            "width": 8,
+            "auto_route": "fused",
+            "auto_ns": 97081.8,
+            "best_route": "per_job",
+            "best_ns": 30337.3,
+            "regret_pct": 220.0,
+            "eligible": "fused"
+          }
+        ]
+      }
+    },
+    "rust_block": "// Generated by benchmarks/issue80/fit_routes.py\npub(crate) const FITTED_ROWS: &[RouteTableRow] = &[\n    RouteTableRow {\n        class: HostClassKey {\n            vendor: \"AuthenticAMD\",\n            family: 26,\n            model: 112,\n            cpus: 16,\n        },\n        dtype: DType::C64,\n        provenance: FitProvenance {\n            corpus_digest: \"7a791baf44a119d2\",\n            campaign_commit: \"903eb400a1d8d9cbc34d7aaca6c2a6807d0efb60\",\n            host: \"evo2-zen5-16c-smt-off\",\n            cpu_mhz: 3000,\n            nproc: 16,\n        },\n        default_width: 16,\n        per_job: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 153.015,\n                muladds_per_ns: 18.022658,\n                parallel_ns: 0.000,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.2786,\n            },\n            task_ns: 1.741,\n            per_geometry_ns: 200.000,\n            tile_muladds: 0.0,\n        },\n        fused: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 93.459,\n                muladds_per_ns: 5.082843,\n                parallel_ns: 640.608,\n                per_width_ns: 59.772,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.4791,\n            },\n            task_ns: 82.612,\n            per_geometry_ns: 309.551,\n            tile_muladds: 1034.2,\n        },\n        strided_runs: Some(\n            RouteFit {\n                fit: ItemFit {\n                    fixed_ns: 420.000,\n                    muladds_per_ns: 17.085478,\n                    parallel_ns: 350.000,\n                    per_width_ns: 0.979,\n                    slow: 0.0,\n                    slow_per_width_ns: 0.0,\n                    gain_margin: 0.3705,\n                },\n                task_ns: 294.000,\n                per_geometry_ns: 71.429,\n                tile_muladds: 0.0,\n            }\n        ),\n    },\n    RouteTableRow {\n        class: HostClassKey {\n            vendor: \"AuthenticAMD\",\n            family: 26,\n            model: 112,\n            cpus: 16,\n        },\n        dtype: DType::F64,\n        provenance: FitProvenance {\n            corpus_digest: \"7a791baf44a119d2\",\n            campaign_commit: \"903eb400a1d8d9cbc34d7aaca6c2a6807d0efb60\",\n            host: \"evo2-zen5-16c-smt-off\",\n            cpu_mhz: 3000,\n            nproc: 16,\n        },\n        default_width: 16,\n        per_job: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 67.480,\n                muladds_per_ns: 11.480754,\n                parallel_ns: 0.000,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.1557,\n            },\n            task_ns: 0.000,\n            per_geometry_ns: 175.665,\n            tile_muladds: 0.0,\n        },\n        fused: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 103.415,\n                muladds_per_ns: 2.356275,\n                parallel_ns: 11.704,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.2186,\n            },\n            task_ns: 0.000,\n            per_geometry_ns: 279.439,\n            tile_muladds: 14864.1,\n        },\n        strided_runs: Some(\n            RouteFit {\n                fit: ItemFit {\n                    fixed_ns: 400.000,\n                    muladds_per_ns: 41.233106,\n                    parallel_ns: 1010.000,\n                    per_width_ns: 82.964,\n                    slow: 0.0,\n                    slow_per_width_ns: 0.0,\n                    gain_margin: 0.5054,\n                },\n                task_ns: 377.181,\n                per_geometry_ns: 80.500,\n                tile_muladds: 0.0,\n            }\n        ),\n    },\n];"
+  }
+}
