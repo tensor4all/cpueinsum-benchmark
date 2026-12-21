@@ -313,7 +313,8 @@ def main():
     )
     lines.append(
         "- **Parallel multi-participant paths (`multi_phase_fork` and `team_handoff` at 2 and 8 slots):** "
-        "`team_handoff` is within A/A noise (`-1.57%` at 2 slots, `-2.54%` at 8 slots). "
+        "`team_handoff` at 2 slots (`-1.57%`, `4501.17 vs 4572.89 ns`) exceeds the A/A envelope `max(0.95, 0.97) = 0.97%` (~1.6x) but is below the `2%` materiality floor; "
+        "at 8 slots (`-2.54%`, `6981.73 vs 7163.94 ns`) it is inside the envelope `max(1.29, 3.55) = 3.55%`. "
         "`multi_phase_fork` at 8 slots is `-2.02%` (`6713.6 -> 6578.2 ns`); at 2 slots the single `meas` pass read `+2.89%` (`5203.6 -> 5354.2 ns`), "
         "whereas the 3-pass medians across `{aa0, aa1, meas}` are `5203.6 ns` (shared) vs `5228.7 ns` (exclusive, `+0.48%`, inside the `1.53%` A/A noise envelope)."
     )
