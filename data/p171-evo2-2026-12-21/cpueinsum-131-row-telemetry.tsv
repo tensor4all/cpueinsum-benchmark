@@ -1,0 +1,13 @@
+phase	pass	width	pinned_cpus	host	nproc	governor	boost	mean_mhz_before	mean_mhz_after	wall_sec
+verify	verify	1	0	EVO-X2	16	performance	0	2788.59	2370.02	5
+verify	verify	4	0-3	EVO-X2	16	performance	0	2430.35	2551.58	4
+verify	verify	8	0-7	EVO-X2	16	performance	0	2369.22	2614.03	4
+verify	verify	16	0-15	EVO-X2	16	performance	0	2429.97	2970.37	3
+run	p0	1	0	EVO-X2	16	performance	0	2431.33	2308.56	160
+run	p0	4	0-3	EVO-X2	16	performance	0	2487.16	2308.29	154
+run	p0	8	0-7	EVO-X2	16	performance	0	2491.46	2495.70	153
+run	p0	16	0-15	EVO-X2	16	performance	0	2432.22	2968.40	184
+run	p1	1	0	EVO-X2	16	performance	0	2486.53	2368.63	159
+run	p1	4	0-3	EVO-X2	16	performance	0	2548.89	2367.83	154
+run	p1	8	0-7	EVO-X2	16	performance	0	2368.51	2616.72	153
+run	p1	16	0-15	EVO-X2	16	performance	0	2370.99	2961.04	184
