@@ -1,0 +1,13 @@
+cpueinsum_commit	slurm_job_id	phase	pass	width	pinned_cpus	host	nproc	governor	boost	mean_mhz_before	mean_mhz_after	wall_sec
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	verify	verify	1	0	EVO-X2	16	performance	0	2666.81	2305.59	5
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	verify	verify	4	0-3	EVO-X2	16	performance	0	2489.46	2552.74	4
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	verify	verify	8	0-7	EVO-X2	16	performance	0	2488.27	2670.15	4
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	verify	verify	16	0-15	EVO-X2	16	performance	0	2427.63	2954.02	3
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p0	1	0	EVO-X2	16	performance	0	2491.70	2369.76	160
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p0	4	0-3	EVO-X2	16	performance	0	2369.44	2306.89	154
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p0	8	0-7	EVO-X2	16	performance	0	2368.20	2617.86	153
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p0	16	0-15	EVO-X2	16	performance	0	2370.76	2974.66	184
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p1	1	0	EVO-X2	16	performance	0	2488.41	2306.30	159
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p1	4	0-3	EVO-X2	16	performance	0	2428.53	2307.05	154
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p1	8	0-7	EVO-X2	16	performance	0	2368.07	2555.30	153
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a	9722	run	p1	16	0-15	EVO-X2	16	performance	0	2493.36	2956.18	184

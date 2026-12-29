@@ -1,0 +1,171 @@
+provenance: host=evo2-zen5-16c-smt-off cpu_mhz=3000 nproc=16 corpus_digest=7a791baf44a119d2 campaign_commit=5a1f9eee6c3970e0cab4673510e7e9d51ea4582a
+=== host=evo2-zen5-16c-smt-off dtype=complex128 calls=311 ===
+regret: p50=0.0000 p90=0.0092 p95=0.0886 max=0.9037 mean=0.0251 over_10pct=13/311
+held-out (5-fold): p50=0.0000 p90=0.0242 p95=0.1013 max=4.9914 mean=0.0398 over_10pct=16/311
+always per_job: p50=0.0000 p90=0.0330 p95=0.0980 max=0.9037 mean=0.0270 over_10pct=15/311
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r010 w=16 auto=per_job(28482.7ns) best=fused(22915.4ns) regret=24.3% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r019 w=16 auto=per_job(150483.1ns) best=fused(91665.7ns) regret=64.2% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r020 w=16 auto=per_job(150327.4ns) best=fused(91204.4ns) regret=64.8% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r029 w=16 auto=per_job(7856318.5ns) best=fused(6821176.0ns) regret=15.2% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r032 w=16 auto=per_job(9061827.0ns) best=fused(7059834.5ns) regret=28.4% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r221 w=16 auto=per_job(265169.2ns) best=fused(139341.3ns) regret=90.3% eligible=fused
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r223 w=16 auto=per_job(264977.9ns) best=fused(139192.6ns) regret=90.4% eligible=fused
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r019 w=8 auto=per_job(159659.1ns) best=fused(106144.1ns) regret=50.4% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r020 w=8 auto=per_job(158342.7ns) best=fused(106715.5ns) regret=48.4% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r165 w=4 auto=per_job(802.6ns) best=strided_runs(725.6ns) regret=10.6% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r165 w=8 auto=per_job(802.1ns) best=strided_runs(728.3ns) regret=10.1% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r169 w=4 auto=per_job(599164.0ns) best=fused(319036.4ns) regret=87.8% eligible=fused
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r174 w=4 auto=per_job(598336.2ns) best=fused(318301.5ns) regret=88.0% eligible=fused
+=== host=evo2-zen5-16c-smt-off dtype=float64 calls=442 ===
+regret: p50=0.0000 p90=0.0163 p95=0.1161 max=0.8989 mean=0.0137 over_10pct=25/442
+held-out (5-fold): p50=0.0000 p90=0.0163 p95=0.1191 max=0.8989 mean=0.0148 over_10pct=26/442
+always per_job: p50=0.0000 p90=0.0201 p95=0.1192 max=0.8989 mean=0.0153 over_10pct=27/442
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r000 w=16 auto=per_job(950.6ns) best=strided_runs(863.7ns) regret=10.1% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r003 w=16 auto=per_job(7731.5ns) best=strided_runs(6602.3ns) regret=17.1% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r027 w=16 auto=per_job(1607739.0ns) best=fused(846653.2ns) regret=89.9% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c853d94f-t96-x86_64:r028 w=16 auto=per_job(3961415.5ns) best=fused(3015395.5ns) regret=31.4% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r000 w=1 auto=per_job(894.4ns) best=strided_runs(809.4ns) regret=10.5% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r000 w=4 auto=per_job(888.6ns) best=strided_runs(794.0ns) regret=11.9% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r026 w=8 auto=per_job(1558387.0ns) best=strided_runs(1285540.0ns) regret=21.2% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r027 w=8 auto=per_job(1562271.5ns) best=strided_runs(1278935.0ns) regret=22.2% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r108 w=4 auto=per_job(788.3ns) best=strided_runs(694.9ns) regret=13.4% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r108 w=8 auto=per_job(783.1ns) best=strided_runs(694.9ns) regret=12.7% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r111 w=4 auto=per_job(784.7ns) best=strided_runs(701.0ns) regret=11.9% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r111 w=8 auto=per_job(778.2ns) best=strided_runs(693.5ns) regret=12.2% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r115 w=4 auto=per_job(774.6ns) best=strided_runs(694.0ns) regret=11.6% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r115 w=8 auto=per_job(775.7ns) best=strided_runs(693.2ns) regret=11.9% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r144 w=1 auto=per_job(622.8ns) best=strided_runs(546.2ns) regret=14.0% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r144 w=4 auto=per_job(627.2ns) best=strided_runs(532.7ns) regret=17.7% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r144 w=8 auto=per_job(618.8ns) best=strided_runs(535.9ns) regret=15.5% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r148 w=1 auto=per_job(611.8ns) best=strided_runs(544.4ns) regret=12.4% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r148 w=4 auto=per_job(625.6ns) best=strided_runs(530.5ns) regret=17.9% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r148 w=8 auto=per_job(626.4ns) best=strided_runs(533.0ns) regret=17.5% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r152 w=4 auto=per_job(255078.2ns) best=fused(180716.0ns) regret=41.1% eligible=fused
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r153 w=1 auto=per_job(620.8ns) best=strided_runs(542.9ns) regret=14.3% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r153 w=4 auto=per_job(616.1ns) best=strided_runs(532.6ns) regret=15.7% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r153 w=8 auto=per_job(623.4ns) best=strided_runs(542.0ns) regret=15.0% eligible=fused,strided_runs
+  >10%: call=itebd-heff-c96fb0c9-t4-x86_64:r157 w=4 auto=per_job(254970.9ns) best=fused(180942.8ns) regret=40.9% eligible=fused
+
+// Generated by benchmarks/issue80/fit_routes.py
+pub(crate) const FITTED_ROWS: &[RouteTableRow] = &[
+    RouteTableRow {
+        class: HostClassKey {
+            vendor: "AuthenticAMD",
+            family: 26,
+            model: 112,
+            cpus: 16,
+        },
+        dtype: DType::C64,
+        provenance: FitProvenance {
+            corpus_digest: "7a791baf44a119d2",
+            campaign_commit: "5a1f9eee6c3970e0cab4673510e7e9d51ea4582a",
+            host: "evo2-zen5-16c-smt-off",
+            cpu_mhz: 3000,
+            nproc: 16,
+        },
+        default_width: 16,
+        fitted_widths: &[1, 4, 8, 16],
+        per_job: RouteFit {
+            fit: ItemFit {
+                fixed_ns: 145.806,
+                muladds_per_ns: 18.737140,
+                parallel_ns: 4.731,
+                per_width_ns: 0.000,
+                slow: 0.0,
+                slow_per_width_ns: 0.0,
+                gain_margin: 0.2946,
+            },
+            task_ns: 0.000,
+            per_geometry_ns: 204.020,
+            tile_muladds: 0.0,
+        },
+        fused: RouteFit {
+            fit: ItemFit {
+                fixed_ns: 53.571,
+                muladds_per_ns: 4.340942,
+                parallel_ns: 24.826,
+                per_width_ns: 0.000,
+                slow: 0.0,
+                slow_per_width_ns: 0.0,
+                gain_margin: f64::INFINITY,
+            },
+            task_ns: 14.496,
+            per_geometry_ns: 335.029,
+            tile_muladds: 17884.5,
+        },
+        strided_runs: Some(RouteFit {
+            fit: ItemFit {
+                fixed_ns: 400.000,
+                muladds_per_ns: 18.496343,
+                parallel_ns: 505.000,
+                per_width_ns: 3.962,
+                slow: 0.0,
+                slow_per_width_ns: 0.0,
+                gain_margin: 0.0000,
+            },
+            task_ns: 90.059,
+            per_geometry_ns: 95.147,
+            tile_muladds: 0.0,
+        }),
+    },
+    RouteTableRow {
+        class: HostClassKey {
+            vendor: "AuthenticAMD",
+            family: 26,
+            model: 112,
+            cpus: 16,
+        },
+        dtype: DType::F64,
+        provenance: FitProvenance {
+            corpus_digest: "7a791baf44a119d2",
+            campaign_commit: "5a1f9eee6c3970e0cab4673510e7e9d51ea4582a",
+            host: "evo2-zen5-16c-smt-off",
+            cpu_mhz: 3000,
+            nproc: 16,
+        },
+        default_width: 16,
+        fitted_widths: &[1, 4, 8, 16],
+        per_job: RouteFit {
+            fit: ItemFit {
+                fixed_ns: 44.376,
+                muladds_per_ns: 12.141449,
+                parallel_ns: 2.103,
+                per_width_ns: 0.000,
+                slow: 0.0,
+                slow_per_width_ns: 0.0,
+                gain_margin: 0.1621,
+            },
+            task_ns: 3.398,
+            per_geometry_ns: 200.000,
+            tile_muladds: 0.0,
+        },
+        fused: RouteFit {
+            fit: ItemFit {
+                fixed_ns: 119.680,
+                muladds_per_ns: 2.698436,
+                parallel_ns: 1.494,
+                per_width_ns: 0.000,
+                slow: 0.0,
+                slow_per_width_ns: 0.0,
+                gain_margin: 1.5000,
+            },
+            task_ns: 6.749,
+            per_geometry_ns: 273.933,
+            tile_muladds: 60327.4,
+        },
+        strided_runs: Some(RouteFit {
+            fit: ItemFit {
+                fixed_ns: 565.600,
+                muladds_per_ns: 41.076356,
+                parallel_ns: 1721.911,
+                per_width_ns: 0.000,
+                slow: 0.0,
+                slow_per_width_ns: 0.0,
+                gain_margin: f64::INFINITY,
+            },
+            task_ns: 0.000,
+            per_geometry_ns: 35.011,
+            tile_muladds: 0.0,
+        }),
+    },
+];

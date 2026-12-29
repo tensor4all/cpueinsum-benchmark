@@ -1,0 +1,73 @@
+{
+  "issue": "tensor4all/cpueinsum-rs#131",
+  "slurm_job_id": "9722",
+  "cpueinsum_commit": "5a1f9eee6c3970e0cab4673510e7e9d51ea4582a",
+  "symtn_gemm_trace_commit": "f8206b55018b74c9aaf52d7aa6cbec46db65920c",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "binary_sha256": "4ee45e67270256eae4b0bb9a2bce18b43fab5631c3b091b3082a8695072d21a0",
+  "export_sha256": "405d048f1b4ec07408e427b51e0830197b54693c0079b69fa1c6af9075dc2a02",
+  "host_class": "evo2-zen5-16c-smt-off",
+  "widths": [
+    1,
+    4,
+    8,
+    16
+  ],
+  "dtypes": [
+    "float64",
+    "complex128"
+  ],
+  "rows": [
+    "per_job",
+    "fused",
+    "strided_runs",
+    "auto"
+  ],
+  "aa_passes": 2,
+  "reps": 5,
+  "prime_ms": 250,
+  "guard_pre": {
+    "phase": "pre",
+    "timestamp_utc": "2026-12-29T17:40:51.220595+00:00",
+    "host": "EVO-X2",
+    "nproc": 16,
+    "governor": "performance",
+    "boost": "0",
+    "freq": {
+      "n_cur": 16,
+      "min_mhz": 2929.98,
+      "mean_mhz": 2958.34,
+      "max_mhz": 2996.14,
+      "cpuinfo_max_mhz": 3000.0
+    },
+    "busy": {
+      "total_busy_pct": 0.06,
+      "max_cpu_busy_pct": 1.0,
+      "loadavg": "2.08 1.66 1.32 1/466 3845804"
+    },
+    "passed": true,
+    "fail_reason": null
+  },
+  "guard_post": {
+    "phase": "post",
+    "timestamp_utc": "2026-12-29T18:02:58.817462+00:00",
+    "host": "EVO-X2",
+    "nproc": 16,
+    "governor": "performance",
+    "boost": "0",
+    "freq": {
+      "n_cur": 16,
+      "min_mhz": 2940.94,
+      "mean_mhz": 2966.53,
+      "max_mhz": 2988.32,
+      "cpuinfo_max_mhz": 3000.0
+    },
+    "busy": {
+      "total_busy_pct": 0.0,
+      "max_cpu_busy_pct": 0.0,
+      "loadavg": "3.71 3.68 2.85 1/465 3847896"
+    },
+    "passed": true,
+    "fail_reason": null
+  }
+}

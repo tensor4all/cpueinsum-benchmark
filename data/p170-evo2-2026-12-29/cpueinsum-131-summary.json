@@ -1,0 +1,555 @@
+{
+  "meta": {
+    "issue": "tensor4all/cpueinsum-rs#131",
+    "slurm_job_id": "9722",
+    "cpueinsum_commit": "5a1f9eee6c3970e0cab4673510e7e9d51ea4582a",
+    "symtn_gemm_trace_commit": "f8206b55018b74c9aaf52d7aa6cbec46db65920c",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "binary_sha256": "4ee45e67270256eae4b0bb9a2bce18b43fab5631c3b091b3082a8695072d21a0",
+    "export_sha256": "405d048f1b4ec07408e427b51e0830197b54693c0079b69fa1c6af9075dc2a02",
+    "host_class": "evo2-zen5-16c-smt-off",
+    "widths": [
+      1,
+      4,
+      8,
+      16
+    ],
+    "dtypes": [
+      "float64",
+      "complex128"
+    ],
+    "rows": [
+      "per_job",
+      "fused",
+      "strided_runs",
+      "auto"
+    ],
+    "aa_passes": 2,
+    "reps": 5,
+    "prime_ms": 250,
+    "guard_pre": {
+      "phase": "pre",
+      "timestamp_utc": "2026-12-29T17:40:51.220595+00:00",
+      "host": "EVO-X2",
+      "nproc": 16,
+      "governor": "performance",
+      "boost": "0",
+      "freq": {
+        "n_cur": 16,
+        "min_mhz": 2929.98,
+        "mean_mhz": 2958.34,
+        "max_mhz": 2996.14,
+        "cpuinfo_max_mhz": 3000.0
+      },
+      "busy": {
+        "total_busy_pct": 0.06,
+        "max_cpu_busy_pct": 1.0,
+        "loadavg": "2.08 1.66 1.32 1/466 3845804"
+      },
+      "passed": true,
+      "fail_reason": null
+    },
+    "guard_post": {
+      "phase": "post",
+      "timestamp_utc": "2026-12-29T18:02:58.817462+00:00",
+      "host": "EVO-X2",
+      "nproc": 16,
+      "governor": "performance",
+      "boost": "0",
+      "freq": {
+        "n_cur": 16,
+        "min_mhz": 2940.94,
+        "mean_mhz": 2966.53,
+        "max_mhz": 2988.32,
+        "cpuinfo_max_mhz": 3000.0
+      },
+      "busy": {
+        "total_busy_pct": 0.0,
+        "max_cpu_busy_pct": 0.0,
+        "loadavg": "3.71 3.68 2.85 1/465 3847896"
+      },
+      "passed": true,
+      "fail_reason": null
+    }
+  },
+  "aa_gate": {
+    "all_cells": {
+      "count": 2487,
+      "p50": 1.014,
+      "p95": 1.0714,
+      "max": 3.5369,
+      "pass_le_1_10": true
+    },
+    "cells_ge_20us": {
+      "count": 667,
+      "p50": 1.0071,
+      "p95": 1.0465,
+      "max": 3.5369,
+      "pass_le_1_10": true
+    },
+    "by_width_ge_20us": {
+      "1": {
+        "count": 207,
+        "p50": 1.0071,
+        "p95": 1.0324,
+        "max": 1.0565,
+        "pass_le_1_10": true
+      },
+      "4": {
+        "count": 156,
+        "p50": 1.0055,
+        "p95": 1.0289,
+        "max": 1.0475,
+        "pass_le_1_10": true
+      },
+      "8": {
+        "count": 146,
+        "p50": 1.0043,
+        "p95": 1.0449,
+        "max": 1.1428,
+        "pass_le_1_10": true
+      },
+      "16": {
+        "count": 158,
+        "p50": 1.0125,
+        "p95": 1.0911,
+        "max": 3.5369,
+        "pass_le_1_10": true
+      }
+    },
+    "by_width_all": {
+      "1": {
+        "count": 591,
+        "p50": 1.0115,
+        "p95": 1.0534,
+        "max": 1.2032,
+        "pass_le_1_10": true
+      },
+      "4": {
+        "count": 591,
+        "p50": 1.0132,
+        "p95": 1.0572,
+        "max": 1.3715,
+        "pass_le_1_10": true
+      },
+      "8": {
+        "count": 591,
+        "p50": 1.0161,
+        "p95": 1.0701,
+        "max": 1.4401,
+        "pass_le_1_10": true
+      },
+      "16": {
+        "count": 714,
+        "p50": 1.0151,
+        "p95": 1.0925,
+        "max": 3.5369,
+        "pass_le_1_10": true
+      }
+    }
+  },
+  "fit": {
+    "provenance_lines": [
+      "provenance: host=evo2-zen5-16c-smt-off cpu_mhz=3000 nproc=16 corpus_digest=7a791baf44a119d2 campaign_commit=5a1f9eee6c3970e0cab4673510e7e9d51ea4582a"
+    ],
+    "dtypes": {
+      "complex128": {
+        "host": "evo2-zen5-16c-smt-off",
+        "dtype": "complex128",
+        "calls": 311,
+        "regret_summary": "regret: p50=0.0000 p90=0.0092 p95=0.0886 max=0.9037 mean=0.0251 over_10pct=13/311",
+        "over_10pct": [
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r010",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 28482.7,
+            "best_route": "fused",
+            "best_ns": 22915.4,
+            "regret_pct": 24.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r019",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 150483.1,
+            "best_route": "fused",
+            "best_ns": 91665.7,
+            "regret_pct": 64.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r020",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 150327.4,
+            "best_route": "fused",
+            "best_ns": 91204.4,
+            "regret_pct": 64.8,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r029",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 7856318.5,
+            "best_route": "fused",
+            "best_ns": 6821176.0,
+            "regret_pct": 15.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r032",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 9061827.0,
+            "best_route": "fused",
+            "best_ns": 7059834.5,
+            "regret_pct": 28.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r221",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 265169.2,
+            "best_route": "fused",
+            "best_ns": 139341.3,
+            "regret_pct": 90.3,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r223",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 264977.9,
+            "best_route": "fused",
+            "best_ns": 139192.6,
+            "regret_pct": 90.4,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r019",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 159659.1,
+            "best_route": "fused",
+            "best_ns": 106144.1,
+            "regret_pct": 50.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r020",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 158342.7,
+            "best_route": "fused",
+            "best_ns": 106715.5,
+            "regret_pct": 48.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r165",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 802.6,
+            "best_route": "strided_runs",
+            "best_ns": 725.6,
+            "regret_pct": 10.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r165",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 802.1,
+            "best_route": "strided_runs",
+            "best_ns": 728.3,
+            "regret_pct": 10.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r169",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 599164.0,
+            "best_route": "fused",
+            "best_ns": 319036.4,
+            "regret_pct": 87.8,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r174",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 598336.2,
+            "best_route": "fused",
+            "best_ns": 318301.5,
+            "regret_pct": 88.0,
+            "eligible": "fused"
+          }
+        ]
+      },
+      "float64": {
+        "host": "evo2-zen5-16c-smt-off",
+        "dtype": "float64",
+        "calls": 442,
+        "regret_summary": "regret: p50=0.0000 p90=0.0163 p95=0.1161 max=0.8989 mean=0.0137 over_10pct=25/442",
+        "over_10pct": [
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r000",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 950.6,
+            "best_route": "strided_runs",
+            "best_ns": 863.7,
+            "regret_pct": 10.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r003",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 7731.5,
+            "best_route": "strided_runs",
+            "best_ns": 6602.3,
+            "regret_pct": 17.1,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r027",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 1607739.0,
+            "best_route": "fused",
+            "best_ns": 846653.2,
+            "regret_pct": 89.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c853d94f-t96-x86_64:r028",
+            "width": 16,
+            "auto_route": "per_job",
+            "auto_ns": 3961415.5,
+            "best_route": "fused",
+            "best_ns": 3015395.5,
+            "regret_pct": 31.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r000",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 894.4,
+            "best_route": "strided_runs",
+            "best_ns": 809.4,
+            "regret_pct": 10.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r000",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 888.6,
+            "best_route": "strided_runs",
+            "best_ns": 794.0,
+            "regret_pct": 11.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r026",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 1558387.0,
+            "best_route": "strided_runs",
+            "best_ns": 1285540.0,
+            "regret_pct": 21.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r027",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 1562271.5,
+            "best_route": "strided_runs",
+            "best_ns": 1278935.0,
+            "regret_pct": 22.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r108",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 788.3,
+            "best_route": "strided_runs",
+            "best_ns": 694.9,
+            "regret_pct": 13.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r108",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 783.1,
+            "best_route": "strided_runs",
+            "best_ns": 694.9,
+            "regret_pct": 12.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r111",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 784.7,
+            "best_route": "strided_runs",
+            "best_ns": 701.0,
+            "regret_pct": 11.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r111",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 778.2,
+            "best_route": "strided_runs",
+            "best_ns": 693.5,
+            "regret_pct": 12.2,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r115",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 774.6,
+            "best_route": "strided_runs",
+            "best_ns": 694.0,
+            "regret_pct": 11.6,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r115",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 775.7,
+            "best_route": "strided_runs",
+            "best_ns": 693.2,
+            "regret_pct": 11.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r144",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 622.8,
+            "best_route": "strided_runs",
+            "best_ns": 546.2,
+            "regret_pct": 14.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r144",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 627.2,
+            "best_route": "strided_runs",
+            "best_ns": 532.7,
+            "regret_pct": 17.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r144",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 618.8,
+            "best_route": "strided_runs",
+            "best_ns": 535.9,
+            "regret_pct": 15.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r148",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 611.8,
+            "best_route": "strided_runs",
+            "best_ns": 544.4,
+            "regret_pct": 12.4,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r148",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 625.6,
+            "best_route": "strided_runs",
+            "best_ns": 530.5,
+            "regret_pct": 17.9,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r148",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 626.4,
+            "best_route": "strided_runs",
+            "best_ns": 533.0,
+            "regret_pct": 17.5,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r152",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 255078.2,
+            "best_route": "fused",
+            "best_ns": 180716.0,
+            "regret_pct": 41.1,
+            "eligible": "fused"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r153",
+            "width": 1,
+            "auto_route": "per_job",
+            "auto_ns": 620.8,
+            "best_route": "strided_runs",
+            "best_ns": 542.9,
+            "regret_pct": 14.3,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r153",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 616.1,
+            "best_route": "strided_runs",
+            "best_ns": 532.6,
+            "regret_pct": 15.7,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r153",
+            "width": 8,
+            "auto_route": "per_job",
+            "auto_ns": 623.4,
+            "best_route": "strided_runs",
+            "best_ns": 542.0,
+            "regret_pct": 15.0,
+            "eligible": "fused,strided_runs"
+          },
+          {
+            "call": "itebd-heff-c96fb0c9-t4-x86_64:r157",
+            "width": 4,
+            "auto_route": "per_job",
+            "auto_ns": 254970.9,
+            "best_route": "fused",
+            "best_ns": 180942.8,
+            "regret_pct": 40.9,
+            "eligible": "fused"
+          }
+        ]
+      }
+    },
+    "rust_block": "// Generated by benchmarks/issue80/fit_routes.py\npub(crate) const FITTED_ROWS: &[RouteTableRow] = &[\n    RouteTableRow {\n        class: HostClassKey {\n            vendor: \"AuthenticAMD\",\n            family: 26,\n            model: 112,\n            cpus: 16,\n        },\n        dtype: DType::C64,\n        provenance: FitProvenance {\n            corpus_digest: \"7a791baf44a119d2\",\n            campaign_commit: \"5a1f9eee6c3970e0cab4673510e7e9d51ea4582a\",\n            host: \"evo2-zen5-16c-smt-off\",\n            cpu_mhz: 3000,\n            nproc: 16,\n        },\n        default_width: 16,\n        fitted_widths: &[1, 4, 8, 16],\n        per_job: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 145.806,\n                muladds_per_ns: 18.737140,\n                parallel_ns: 4.731,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.2946,\n            },\n            task_ns: 0.000,\n            per_geometry_ns: 204.020,\n            tile_muladds: 0.0,\n        },\n        fused: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 53.571,\n                muladds_per_ns: 4.340942,\n                parallel_ns: 24.826,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: f64::INFINITY,\n            },\n            task_ns: 14.496,\n            per_geometry_ns: 335.029,\n            tile_muladds: 17884.5,\n        },\n        strided_runs: Some(RouteFit {\n            fit: ItemFit {\n                fixed_ns: 400.000,\n                muladds_per_ns: 18.496343,\n                parallel_ns: 505.000,\n                per_width_ns: 3.962,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.0000,\n            },\n            task_ns: 90.059,\n            per_geometry_ns: 95.147,\n            tile_muladds: 0.0,\n        }),\n    },\n    RouteTableRow {\n        class: HostClassKey {\n            vendor: \"AuthenticAMD\",\n            family: 26,\n            model: 112,\n            cpus: 16,\n        },\n        dtype: DType::F64,\n        provenance: FitProvenance {\n            corpus_digest: \"7a791baf44a119d2\",\n            campaign_commit: \"5a1f9eee6c3970e0cab4673510e7e9d51ea4582a\",\n            host: \"evo2-zen5-16c-smt-off\",\n            cpu_mhz: 3000,\n            nproc: 16,\n        },\n        default_width: 16,\n        fitted_widths: &[1, 4, 8, 16],\n        per_job: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 44.376,\n                muladds_per_ns: 12.141449,\n                parallel_ns: 2.103,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 0.1621,\n            },\n            task_ns: 3.398,\n            per_geometry_ns: 200.000,\n            tile_muladds: 0.0,\n        },\n        fused: RouteFit {\n            fit: ItemFit {\n                fixed_ns: 119.680,\n                muladds_per_ns: 2.698436,\n                parallel_ns: 1.494,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: 1.5000,\n            },\n            task_ns: 6.749,\n            per_geometry_ns: 273.933,\n            tile_muladds: 60327.4,\n        },\n        strided_runs: Some(RouteFit {\n            fit: ItemFit {\n                fixed_ns: 565.600,\n                muladds_per_ns: 41.076356,\n                parallel_ns: 1721.911,\n                per_width_ns: 0.000,\n                slow: 0.0,\n                slow_per_width_ns: 0.0,\n                gain_margin: f64::INFINITY,\n            },\n            task_ns: 0.000,\n            per_geometry_ns: 35.011,\n            tile_muladds: 0.0,\n        }),\n    },\n];"
+  }
+}
