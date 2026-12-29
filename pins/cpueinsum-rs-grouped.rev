@@ -24,4 +24,10 @@
 # the replay harness needed are cpueinsum-rs#86 a044c22d92181e89a4e98a153a1e74994c3e1c27 (the
 # team waits for the pool's workers) and #87 04ff498ab7c854da30ee6f33c1feaf8be7ba8ed1 (no vendor
 # budget without a `blas` row).
-ebc74c31e485012c1a3c13d5bebd37d88ddd5911
+# `main` (5a1f9ee) from 2026-12-28: the measured revision for the p170.1 evo2
+# cpueinsum-rs#131 rows (FITTED_ROWS provenance and >10% regret tables,
+# docs/p170-evo2-cpueinsum131.md). It carries the grouped route vocabulary (#126),
+# FitProvenance (#130), the fitted-width gate and FITTED_ROWS (#133), and the
+# regret-fitted Auto margins (#135). ebc74c3 predates #126/#130 and has no
+# route_select/fit_routes.py, so #131 rows cannot be produced against it.
+5a1f9eee6c3970e0cab4673510e7e9d51ea4582a
