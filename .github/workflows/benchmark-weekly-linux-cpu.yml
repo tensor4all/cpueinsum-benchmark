@@ -85,7 +85,10 @@ jobs:
             git config --global --add safe.directory /work
             git config --global --add safe.directory /work/extern/cpueinsum-rs
             git config --global --add safe.directory /work/extern/tenferro-einsum-benchmark
-            python3 -m pip install --quiet --break-system-packages -r requirements.txt
+            # TEMPORARY: drop this backport once the toolkit pin includes the optional-order fix
+            # (tensor4all/tlinalg-benchmark#52).
+            python3 -m pip install --quiet --break-system-packages --src /tmp/toolkit-src -r requirements.txt
+            git -C /tmp/toolkit-src/campaign-toolkit apply /work/.github/patches/report-optional-order.patch
 
             # Fail before recording if an arm would fall back to dependency-missing cells.
             julia --project=scripts/julia -e 'using Pkg; Pkg.instantiate(); import OMEinsum, JSON'
